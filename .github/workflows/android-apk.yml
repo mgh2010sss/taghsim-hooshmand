@@ -31,6 +31,12 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - name: Prepare Capacitor Android application
         run: |
           rm -rf android www resources
@@ -54,7 +60,7 @@ jobs:
             "bundledWebRuntime": false
           }
           EOF
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/assets@3 sharp
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/assets sharp
           node <<'NODE'
           const sharp = require('sharp');
           sharp('division-icon.svg')
@@ -79,16 +85,13 @@ jobs:
 
           gradle = Path("android/app/build.gradle")
           s = gradle.read_text()
-          s = re.sub(r'versionCode\\s+\\d+', 'versionCode 2', s, count=1)
-          s = re.sub(r'versionName\\s+["\\'][^"\\']+["\\']', 'versionName "1.0.1"', s, count=1)
-          s = re.sub(
-              r'release\\s*\\{\\s*minifyEnabled\\s+false',
-              'release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled true\\n            shrinkResources true',
-              s,
-              count=1
-          )
-          if 'signingConfig signingConfigs.debug' not in s:
-              s = s.replace('buildTypes {', 'buildTypes {\\n        release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled true\\n            shrinkResources true\\n            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"\\n        }', 1)
+          s = re.sub(r'versionCode\s+\d+', 'versionCode 2', s, count=1)
+          s = re.sub(r'versionName\s+["\'][^"\']+["\']', 'versionName "1.0.1"', s, count=1)
+          pattern = r'release\s*\{\s*minifyEnabled\s+false'
+          replacement = 'release {\n            signingConfig signingConfigs.debug\n            minifyEnabled true\n            shrinkResources true'
+          s, count = re.subn(pattern, replacement, s, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely configure the generated Release build type")
           gradle.write_text(s)
 
           main = Path("android/app/src/main/java/com/mgh2010sss/taghsimhooshmand/MainActivity.java")
