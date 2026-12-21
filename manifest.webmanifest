@@ -1,0 +1,21 @@
+{
+  "name": "تقسیم هوشمند",
+  "short_name": "تقسیم هوشمند",
+  "description": "یادگیری تصویری تقسیم با آموزش، تمرین، بازی و آزمون",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#d9f4e4",
+  "theme_color": "#d9f4e4",
+  "icons": [
+    {
+      "src": "./division-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
