@@ -423,6 +423,16 @@ body{padding:0}
  .outcome-flash.fail .outcome-caption{color:#8a6500;background:#fff9e8}
 @keyframes outcomePop{0%{opacity:0;transform:scale(.55)}22%{opacity:1;transform:scale(1.06)}40%{transform:scale(1)}82%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(.96) translateY(-10px)}}
 @keyframes outcomeFade{0%{opacity:0}10%{opacity:1}88%{opacity:1}100%{opacity:0}}
+.support-option{width:100%;min-height:64px;border:3px solid #fff;border-radius:17px;background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;font-size:clamp(19px,5vw,23px);font-weight:900;box-shadow:0 5px 0 #36a979,0 8px 13px #789d8a55;display:flex;align-items:center;justify-content:center}
+#support #support100{background:linear-gradient(145deg,#ffe39a,#ffb347);color:#704000;box-shadow:0 5px 0 #d58a27,0 8px 13px #789d8a55}
+#support #support200{background:linear-gradient(145deg,#b8e4ff,#63b7f2);color:#104b78;box-shadow:0 5px 0 #398cc9,0 8px 13px #789d8a55}
+#support #support300{background:linear-gradient(145deg,#e1d4ff,#ad91ec);color:#493078;box-shadow:0 5px 0 #8062c0,0 8px 13px #789d8a55}
+#support #supportCustom{background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;box-shadow:0 5px 0 #36a979,0 8px 13px #789d8a55}
+#support #support100:active{transform:translateY(4px);box-shadow:0 1px 0 #d58a27}
+#support #support200:active{transform:translateY(4px);box-shadow:0 1px 0 #398cc9}
+#support #support300:active{transform:translateY(4px);box-shadow:0 1px 0 #8062c0}
+#support #supportCustom:active{transform:translateY(4px);box-shadow:0 1px 0 #36a979}
+.support-option.custom{background:linear-gradient(145deg,#e1d4ff,#a98bea);color:#493078;box-shadow:0 5px 0 #8062c0,0 8px 13px #789d8a55}
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -449,11 +459,21 @@ body{padding:0}
 
 <section id="support" class="screen">
   <div class="panel center" style="padding:24px">
-    <div class="section-title" id="supportTitle">💚 حمایت از ما</div>
-    <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;margin:8px 0 18px">«تقسیم هوشمند» رایگان است. اگر این برنامه برایتان مفید بوده، بهترین راه حمایت از ادامهٔ توسعهٔ آن، معرفی برنامه به دوستان، والدین و آموزگاران و به‌اشتراک‌گذاشتن دیدگاه‌هایتان است.</p>
-    <button class="mainbtn practice" id="supportShare" style="width:100%;margin:8px 0">📤 معرفی برنامه به دوستان</button>
-    <button class="mainbtn quiz" id="supportSettings" style="width:100%;margin:8px 0">💬 راه‌های ارتباط و بازخورد</button>
-    <p class="notice center" id="supportFoot" style="margin-top:16px;line-height:1.9">استفاده از برنامه رایگان می‌ماند. از همراهی و بازخورد شما سپاسگزاریم.</p>
+    <div class="section-title" id="supportTitle">❤️ حمایت از ما</div>
+    <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;text-justify:inter-word;margin:8px 0 18px">تقسیم هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و دوست دارید در ادامهٔ توسعهٔ آن سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.</p>
+    <div style="display:grid;grid-template-columns:1fr;gap:13px">
+      <button class="support-option" id="support100">۱۰۰ هزار تومان</button>
+      <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
+      <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
+      <button class="support-option" id="supportCustom">مبلغ دلخواه</button>
+    </div>
+    <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
+      <div id="supportCardLabel" style="font-size:18px;font-weight:800;margin:4px 0">شماره کارت</div>
+      <div id="supportCardNumber" dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:center;font-size:clamp(20px,5vw,25px);font-weight:900;letter-spacing:1px;margin:10px 0;white-space:normal">اطلاعات کارت در نسخه عمومی درج نشده است</div>
+      <div id="supportCardOwner" style="font-size:17px;font-weight:900;margin:8px 0 14px">اطلاعات صاحب حساب در نسخه عمومی درج نشده است</div>
+      <button type="button" id="copySupportCard" disabled style="display:block;width:90%;min-height:72px;margin:0 auto;border:0;border-radius:14px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:22px;font-weight:900;box-shadow:0 5px 0 #c65383;opacity:.55">📋 کپی شماره کارت</button>
+    </div>
+    <p id="supportFoot" class="notice center" style="margin:18px 0 4px;line-height:1.9">حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.</p>
   </div>
 </section>
 
@@ -1069,9 +1089,18 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   if(id==='learn')renderTables();
   if(id==='practice')renderPracticeTables();
 });
-$('#supportShare').onclick=()=>$('#btnShare').click();
-$('#supportSettings').onclick=()=>show('settings');
-function resetSupportDetails(){}
+function resetSupportDetails(){const box=$('#supportCardBox');if(box)box.style.display='none';document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'))}
+function showSupportCard(button){
+  const box=$('#supportCardBox');
+  document.querySelectorAll('.support-option').forEach(option=>option.classList.remove('selected'));
+  button.classList.add('selected');
+  button.insertAdjacentElement('afterend',box);
+  box.style.display='block';
+}
+$('#support100').onclick=()=>showSupportCard($('#support100'));
+$('#support200').onclick=()=>showSupportCard($('#support200'));
+$('#support300').onclick=()=>showSupportCard($('#support300'));
+$('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
 
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){ stopMemoryTimer(); }
@@ -1929,9 +1958,16 @@ function setLang(v){
   $('#btnSupport').textContent=v==='fa'?'💚 حمایت از ما':'💚 Support Us';
   $('#supportTitle').textContent=v==='fa'?'💚 حمایت از ما':'💚 Support Us';
   $('#supportIntro').textContent=v==='fa'?'«تقسیم هوشمند» رایگان است. اگر این برنامه برایتان مفید بوده، بهترین راه حمایت از ادامهٔ توسعهٔ آن، معرفی برنامه به دوستان، والدین و آموزگاران و به‌اشتراک‌گذاشتن دیدگاه‌هایتان است.':'Smart Division is free. If you find it useful, the best way to support its continued development is to share it with friends, parents and teachers and send us your feedback.';
-  $('#supportShare').textContent=v==='fa'?'📤 معرفی برنامه به دوستان':'📤 Share with friends';
-  $('#supportSettings').textContent=v==='fa'?'💬 راه‌های ارتباط و بازخورد':'💬 Contact and feedback';
-  $('#supportFoot').textContent=v==='fa'?'استفاده از برنامه رایگان می‌ماند. از همراهی و بازخورد شما سپاسگزاریم.':'The app will remain free to use. Thank you for your support and feedback.';
+  $('#supportIntro').textContent=v==='fa'?'تقسیم هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و دوست دارید در ادامهٔ توسعهٔ آن سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Division is free and ad-free. If you find it useful, you may optionally support its continued development. The app will always remain free to use.';
+  $('#support100').textContent=v==='fa'?'۱۰۰ هزار تومان':'100,000 toman';
+  $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
+  $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
+  $('#supportCustom').textContent=v==='fa'?'مبلغ دلخواه':'Other Amount';
+  $('#supportCardLabel').textContent=v==='fa'?'شماره کارت':'Card Number';
+  $('#supportCardNumber').textContent=v==='fa'?'اطلاعات کارت در نسخه عمومی درج نشده است':'Card details are not included in the public version';
+  $('#supportCardOwner').textContent=v==='fa'?'اطلاعات صاحب حساب در نسخه عمومی درج نشده است':'Account holder details are not included in the public version';
+  $('#copySupportCard').textContent=v==='fa'?'📋 کپی شماره کارت':'📋 Copy card number';
+  $('#supportFoot').textContent=v==='fa'?'حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.':'Support is entirely optional; no app feature depends on payment.';
 
   $('#targetLabel').textContent=v==='fa'?'🎯 خارج‌قسمت هدف':'🎯 Target Quotient';
   $('#targetDoneTitle').textContent=v==='fa'?'آفرین! 🎉':'Well done! 🎉';
