@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Window;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -16,13 +16,19 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private WebView webView;
 
+    private final class NativeAppBridge {
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(() -> finish());
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Window window = getWindow();
-        window.setStatusBarColor(Color.rgb(217, 244, 228));
-        window.setNavigationBarColor(Color.rgb(24, 59, 53));
-        window.getDecorView().setSystemUiVisibility(
+        getWindow().setStatusBarColor(Color.rgb(217, 244, 228));
+        getWindow().setNavigationBarColor(Color.rgb(24, 59, 53));
+        getWindow().getDecorView().setSystemUiVisibility(
             android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         );
 
@@ -36,6 +42,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
+        webView.addJavascriptInterface(new NativeAppBridge(), "NativeApp");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -60,8 +67,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            // Let the app's own exit flow show the rating dialog before closing.
+            webView.evaluateJavascript(
+                "if (typeof handleSystemBack === 'function') { handleSystemBack(); }",
+                null
+            );
         } else {
             super.onBackPressed();
         }
