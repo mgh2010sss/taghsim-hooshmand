@@ -1145,7 +1145,7 @@ function nextPracticeQuestion(){
   if(!$('#practiceRun').classList.contains('active')) return;
   if(practiceNum>=10){show('practiceDone');showOutcomeEffect(practiceWrong<=4,'practice');return}
   practiceLocked=false;practiceNum++;
-  const a=practiceTable,b=practiceNum,answer=a*b;
+  const a=practiceTable,b=practiceNum,answer=b;
   $('#practiceMeter').textContent=lang==='fa'?`سؤال ${countLabel(practiceNum)} از ۱۰`:`Question ${practiceNum} of 10`;
   $('#practiceQ').innerHTML='<div class="q-line">'+questionHTML(a,b)+'</div>'+diceHTML(a,b);
   $('#practiceFeedback').textContent='';
@@ -1325,7 +1325,7 @@ function flipMemoryCard(idx){
   el.classList.remove('hidden');
   el.classList.add(card.type);
   if(card.type==='equation'){
-    el.textContent=`${countLabel(card.a)}×${countLabel(card.b)}`;
+    el.textContent=`${countLabel(card.a*card.b)}÷${countLabel(card.a)}`;
   }else{
     el.textContent=countLabel(card.value);
   }
@@ -1576,7 +1576,7 @@ function nextMatchRound(){
   renderMatch();updateMatchMeter();matchApplyLang();speak(lang==='fa'?'پاسخ هر تقسیم را در جای درست بگذار':'Put each division answer in the right place');
 }
 function renderMatch(){
-  $('#matchRows').innerHTML=matchItems.map((it,i)=>`<div class="dm-row"><div class="dm-q"><span class="qg">${countLabel(it.a)}</span> × <span class="qb">${countLabel(it.b)}</span> =</div><div class="dm-slot${it.done?' ok':''}" data-i="${i}">${it.done?countLabel(it.ans):''}</div></div>`).join('');
+  $('#matchRows').innerHTML=matchItems.map((it,i)=>`<div class="dm-row"><div class="dm-q"><span class="qg">${countLabel(it.a*it.b)}</span> ÷ <span class="qb">${countLabel(it.a)}</span> =</div><div class="dm-slot${it.done?' ok':''}" data-i="${i}">${it.done?countLabel(it.ans):''}</div></div>`).join('');
   $('#matchTray').innerHTML=matchChips.filter(c=>!c.used).map(c=>`<div class="dm-chip${matchSel===c.id?' sel':''}" data-id="${c.id}">${countLabel(c.val)}</div>`).join('');
 }
 function refreshSel(){
@@ -1906,7 +1906,7 @@ function setLang(v){
   $('#btnSettings').querySelector('span').textContent=v==='fa'?'تنظیمات':'Settings';
   $('#btnSettings').setAttribute('aria-label',v==='fa'?'تنظیمات':'Settings');
   $('#gamesPickTitle').textContent=v==='fa'?'یک بازی انتخاب کن':'Choose a game';
-  $('#btnTargetGame').textContent=v==='fa'?'🎯 عدد هدف':'🎯 Target Number';
+  $('#btnTargetGame').textContent=v==='fa'?'🎯 خارج‌قسمت هدف':'🎯 Target Quotient';
   $('#btnMemoryGame').textContent=v==='fa'?'🃏 بازی حافظه':'🃏 Memory Game';
   $('#btnWhichGame').textContent=v==='fa'?'🔍 کدام درست است؟':'🔍 Which is correct?';
 
@@ -1917,7 +1917,7 @@ function setLang(v){
   $('#practiceDoneText').textContent=v==='fa'?'۱۰ سؤال از جدول انتخابی را پاسخ دادی.':'You answered 10 division questions.';
   $('#practiceAgain').textContent=v==='fa'?'انتخاب جدول دیگر':'Choose another table';
 
-  $('#targetLabel').textContent=v==='fa'?'🎯 عدد هدف':'🎯 Target';
+  $('#targetLabel').textContent=v==='fa'?'🎯 خارج‌قسمت هدف':'🎯 Target Quotient';
   $('#targetDoneTitle').textContent=v==='fa'?'آفرین! 🎉':'Well done! 🎉';
   $('#targetAgain').textContent=v==='fa'?'🔁 دوباره بازی کن':'🔁 Play again';
   $('#targetBack').textContent=v==='fa'?'🎮 بازگشت به بازی‌ها':'🎮 Back to Games';
