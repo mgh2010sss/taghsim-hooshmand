@@ -1048,9 +1048,27 @@ function show(id){
 $('#back').onclick=()=>{const cur=document.querySelector('.screen.active');if(cur&&cur.id==='home'){requestExit();return}show(backMap[cur&&cur.id]||'home')};
 let selectedExitRating=0,exitDialogOpen=false;
 let exitRatingDoneThisSession=false;
+let appLaunchCountForRating=0,shouldPromptExitRating=false,exitRatingPromptShownThisLaunch=false;
+function registerAppLaunchForRating(){
+  try{
+    appLaunchCountForRating=(Number(localStorage.getItem('smt_app_launch_count'))||0)+1;
+    localStorage.setItem('smt_app_launch_count',String(appLaunchCountForRating));
+    const lastPromptLaunch=Number(localStorage.getItem('smt_exit_rating_last_prompt_launch'))||0;
+    shouldPromptExitRating=!localStorage.getItem('smt_exit_rating_completed')&&
+      appLaunchCountForRating-lastPromptLaunch>=3;
+  }catch(e){shouldPromptExitRating=false}
+}
 function exitRatingCompleted(){if(exitRatingDoneThisSession)return true;try{return !!localStorage.getItem('smt_exit_rating_completed')}catch(e){return false}}
 function exitAppNow(){try{const app=window.NativeApp||window.Capacitor?.Plugins?.App;if(app?.exitApp){app.exitApp();return}}catch(e){}try{window.close()}catch(e){}show('home')}
-function requestExit(){if(exitDialogOpen)return;if(exitRatingCompleted()){exitAppNow();return}exitDialogOpen=true;selectedExitRating=0;document.querySelectorAll('#exitStars button').forEach(b=>b.classList.remove('selected'));$('#exitRateModal').hidden=false}
+function requestExit(){
+  if(exitDialogOpen)return;
+  if(exitRatingCompleted()||!shouldPromptExitRating||exitRatingPromptShownThisLaunch){exitAppNow();return}
+  exitRatingPromptShownThisLaunch=true;
+  try{localStorage.setItem('smt_exit_rating_last_prompt_launch',String(appLaunchCountForRating))}catch(e){}
+  exitDialogOpen=true;selectedExitRating=0;
+  document.querySelectorAll('#exitStars button').forEach(b=>b.classList.remove('selected'));
+  $('#exitRateModal').hidden=false;
+}
 function closeExitDialog(){ $('#exitRateModal').hidden=true;exitDialogOpen=false;exitAppNow()}
 function returnToApp(){ $('#exitRateModal').hidden=true;exitDialogOpen=false;show('home') }
 let lastSystemBackAt=0;
@@ -2269,6 +2287,7 @@ function hideStartupSplash(){
   if(el)setTimeout(()=>el.classList.add('hide'),900);
 }
 initNativeStatusBar();
+registerAppLaunchForRating();
 // فهرست صداها در پس‌زمینه از ابتدای اجرای APK آماده می‌شود تا پاسخ صوتی منتظر نماند.
 
 if(document.readyState==='complete')hideStartupSplash();
