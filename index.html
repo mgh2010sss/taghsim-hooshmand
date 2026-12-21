@@ -1237,7 +1237,7 @@ function nextTargetRound(){
   const distractors=[],used=new Set(targetCurrentValid.map(p=>p.join(':')));let guard=0;
   while(distractors.length<4&&guard++<500){
     const divisor=1+Math.floor(Math.random()*10),quotient=1+Math.floor(Math.random()*10),key=divisor+':'+quotient;
-    if(used.has(key))continue;used.add(key);distractors.push([divisor,quotient]);
+    if(quotient===targetCurrentTarget||used.has(key))continue;used.add(key);distractors.push([divisor,quotient]);
   }
   const cards=shuffle([...targetCurrentValid.map(pair=>({pair,correct:true})),...distractors.map(pair=>({pair,correct:false}))]);
   updateTargetMeter();
@@ -1422,10 +1422,10 @@ function nextWhichRound(){
   whichOptions=generateWhichRound();
   updateWhichMeter();
   $('#whichInstruction').innerHTML=lang==='fa'
-    ? 'فقط یکی از این معادله‌ها درست است. کدام؟'
+    ? 'فقط یکی از این تقسیم‌ها درست است. کدام؟'
     :'Only one of these divisions is correct. Which one?';
   renderWhichGrid();
-  speak(lang==='fa'?'کدام معادله درست است؟':'Which equation is correct?');
+  speak(lang==='fa'?'کدام تقسیم درست است؟':'Which division is correct?');
 }
 function handleWhichTap(btn,opt){
   if(whichLocked)return;
