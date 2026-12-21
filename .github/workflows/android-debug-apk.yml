@@ -1,0 +1,130 @@
+name: Build Smart Division Android Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'division-icon.svg'
+      - 'manifest.webmanifest'
+      - '.github/workflows/android-debug-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Smart Division source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Prepare Capacitor Android application
+        run: |
+          rm -rf android www resources
+          mkdir -p www resources
+          cp index.html www/index.html
+          cp manifest.webmanifest www/manifest.webmanifest
+          cp division-icon.svg www/division-icon.svg
+          cat > package.json <<'EOF'
+          {
+            "name": "taghsim-hooshmand-android",
+            "version": "1.0.2",
+            "private": true,
+            "description": "تقسیم هوشمند Android app"
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.mgh2010sss.taghsimhooshmand",
+            "appName": "تقسیم هوشمند",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor-community/text-to-speech@6.1.0 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/app@7 esbuild @capacitor/assets sharp
+          node <<'NODE'
+          const sharp = require('sharp');
+          sharp('division-icon.svg')
+            .resize(1024, 1024, { fit: 'contain', background: { r: 217, g: 244, b: 228, alpha: 1 } })
+            .png()
+            .toFile('resources/icon.png')
+            .then(() => console.log('Division launcher icon generated'));
+          NODE
+          npx capacitor-assets generate --android
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure native Android app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          s = manifest.read_text()
+          s = s.replace('android:exported="true"', 'android:exported="true" android:screenOrientation="portrait"')
+          manifest.write_text(s)
+          main = Path("android/app/src/main/java/com/mgh2010sss/taghsimhooshmand/MainActivity.java")
+          main.parent.mkdir(parents=True, exist_ok=True)
+          main.write_text("""package com.mgh2010sss.taghsimhooshmand;
+
+          import android.os.Bundle;
+          import android.graphics.Color;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.rgb(217, 244, 228));
+                  getWindow().setNavigationBarColor(Color.rgb(24, 59, 53));
+                  getWindow().getDecorView().setSystemUiVisibility(
+                      android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                  );
+              }
+          }
+          """)
+          PY
+
+      - name: Use a Maven Central mirror to avoid rate limits
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+          for pattern in ('*.gradle', '*.gradle.kts'):
+              for path in Path('android').rglob(pattern):
+                  s = path.read_text()
+                  replacement = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' if pattern.endswith('.kts') else mirror
+                  path.write_text(s.replace('mavenCentral()', replacement))
+          PY
+
+      - name: Build and verify Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner"
+          "$APKSIGNER" verify --verbose "$APK"
+          mkdir -p ../dist
+          cp "$APK" ../dist/taghsim-hooshmand-debug.apk
+          ls -lh ../dist/taghsim-hooshmand-debug.apk
+
+      - name: Upload installable Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: taghsim-hooshmand-debug-apk
+          path: dist/taghsim-hooshmand-debug.apk
+          if-no-files-found: error
+          retention-days: 30
