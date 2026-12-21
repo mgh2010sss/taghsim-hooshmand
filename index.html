@@ -469,9 +469,9 @@ body{padding:0}
     </div>
     <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
       <div id="supportCardLabel" style="font-size:18px;font-weight:800;margin:4px 0">شماره کارت</div>
-      <div id="supportCardNumber" dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:center;font-size:clamp(20px,5vw,25px);font-weight:900;letter-spacing:1px;margin:10px 0;white-space:normal">اطلاعات کارت در نسخه عمومی درج نشده است</div>
-      <div id="supportCardOwner" style="font-size:17px;font-weight:900;margin:8px 0 14px">اطلاعات صاحب حساب در نسخه عمومی درج نشده است</div>
-      <button type="button" id="copySupportCard" disabled style="display:block;width:90%;min-height:72px;margin:0 auto;border:0;border-radius:14px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:22px;font-weight:900;box-shadow:0 5px 0 #c65383;opacity:.55">📋 کپی شماره کارت</button>
+      <div id="supportCardNumber" dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:center;font-size:clamp(20px,5vw,25px);font-weight:900;letter-spacing:1px;margin:10px 0;white-space:normal">6037 9973 7947 0066</div>
+      <div id="supportCardOwner" style="font-size:17px;font-weight:900;margin:8px 0 14px">به نام: میثم قاضی محسنی</div>
+      <button type="button" id="copySupportCard" style="display:block;width:90%;min-height:72px;margin:0 auto;border:0;border-radius:14px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:22px;font-weight:900;box-shadow:0 5px 0 #c65383">📋 کپی شماره کارت</button>
     </div>
     <p id="supportFoot" class="notice center" style="margin:18px 0 4px;line-height:1.9">حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.</p>
   </div>
@@ -1101,6 +1101,18 @@ $('#support100').onclick=()=>showSupportCard($('#support100'));
 $('#support200').onclick=()=>showSupportCard($('#support200'));
 $('#support300').onclick=()=>showSupportCard($('#support300'));
 $('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
+
+$('#copySupportCard').onclick=async()=>{
+  try{
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText('6037997379470066');}
+    else{
+      const field=document.createElement('textarea');
+      field.value='6037997379470066';field.style.position='fixed';field.style.opacity='0';
+      document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();
+    }
+    toast(lang==='fa'?'شماره کارت کپی شد.':'Card number copied.');
+  }catch(e){toast(lang==='fa'?'کپی خودکار انجام نشد؛ شماره کارت را دستی انتخاب کنید.':'Automatic copy failed; please select the card number manually.');}
+};
 
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){ stopMemoryTimer(); }
@@ -1963,8 +1975,8 @@ function setLang(v){
   $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
   $('#supportCustom').textContent=v==='fa'?'مبلغ دلخواه':'Other Amount';
   $('#supportCardLabel').textContent=v==='fa'?'شماره کارت':'Card Number';
-  $('#supportCardNumber').textContent=v==='fa'?'اطلاعات کارت در نسخه عمومی درج نشده است':'Card details are not included in the public version';
-  $('#supportCardOwner').textContent=v==='fa'?'اطلاعات صاحب حساب در نسخه عمومی درج نشده است':'Account holder details are not included in the public version';
+  $('#supportCardNumber').textContent='6037 9973 7947 0066';
+  $('#supportCardOwner').textContent=v==='fa'?'به نام: میثم قاضی محسنی':'Account holder: Meysam Ghazi Mohseni';
   $('#copySupportCard').textContent=v==='fa'?'📋 کپی شماره کارت':'📋 Copy card number';
   $('#supportFoot').textContent=v==='fa'?'حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.':'Support is entirely optional; no app feature depends on payment.';
 
