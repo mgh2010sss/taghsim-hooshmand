@@ -1,11 +1,12 @@
-name: Build Smart Division Android APK
+name: Build Smart Division Android Release APK
 
 on:
   push:
     branches: [main]
     paths:
       - 'index.html'
-      - 'android/**'
+      - 'division-icon.svg'
+      - 'manifest.webmanifest'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -16,40 +17,119 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout Smart Division source
         uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "21"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Prepare offline app content
+      - name: Prepare Capacitor Android application
         run: |
-          mkdir -p android/app/src/main/assets
-          cp index.html android/app/src/main/assets/index.html
+          rm -rf android www resources
+          mkdir -p www resources
+          cp index.html www/index.html
+          cp manifest.webmanifest www/manifest.webmanifest
+          cp division-icon.svg www/division-icon.svg
+          cat > package.json <<'EOF'
+          {
+            "name": "taghsim-hooshmand-android",
+            "version": "1.0.1",
+            "private": true,
+            "description": "تقسیم هوشمند Android app"
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.mgh2010sss.taghsimhooshmand",
+            "appName": "تقسیم هوشمند",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/assets@3 sharp
+          node <<'NODE'
+          const sharp = require('sharp');
+          sharp('division-icon.svg')
+            .resize(1024, 1024, { fit: 'contain', background: { r: 217, g: 244, b: 228, alpha: 1 } })
+            .png()
+            .toFile('resources/icon.png')
+            .then(() => console.log('Android launcher icon source generated'));
+          NODE
+          npx capacitor-assets generate --android
+          npx cap add android
+          npx cap sync android
 
-      - name: Build debug APK
-        run: gradle -p android --no-daemon assembleDebug
+      - name: Configure native Android app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          s = manifest.read_text()
+          s = s.replace('android:exported="true"', 'android:exported="true" android:screenOrientation="portrait"')
+          manifest.write_text(s)
 
-      - name: Upload APK
+          gradle = Path("android/app/build.gradle")
+          s = gradle.read_text()
+          s = re.sub(r'versionCode\\s+\\d+', 'versionCode 2', s, count=1)
+          s = re.sub(r'versionName\\s+["\\'][^"\\']+["\\']', 'versionName "1.0.1"', s, count=1)
+          s = re.sub(
+              r'release\\s*\\{\\s*minifyEnabled\\s+false',
+              'release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled true\\n            shrinkResources true',
+              s,
+              count=1
+          )
+          if 'signingConfig signingConfigs.debug' not in s:
+              s = s.replace('buildTypes {', 'buildTypes {\\n        release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled true\\n            shrinkResources true\\n            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"\\n        }', 1)
+          gradle.write_text(s)
+
+          main = Path("android/app/src/main/java/com/mgh2010sss/taghsimhooshmand/MainActivity.java")
+          main.parent.mkdir(parents=True, exist_ok=True)
+          main.write_text("""package com.mgh2010sss.taghsimhooshmand;
+
+          import android.os.Bundle;
+          import android.graphics.Color;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.rgb(217, 244, 228));
+                  getWindow().setNavigationBarColor(Color.rgb(24, 59, 53));
+                  getWindow().getDecorView().setSystemUiVisibility(
+                      android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                  );
+              }
+          }
+          """)
+          PY
+
+      - name: Build optimized Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner"
+          "$APKSIGNER" verify --verbose "$APK"
+          mkdir -p ../dist
+          cp "$APK" ../dist/taghsim-hooshmand-release.apk
+          ls -lh ../dist/taghsim-hooshmand-release.apk
+
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: taghsim-hooshmand-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: taghsim-hooshmand-release-apk
+          path: dist/taghsim-hooshmand-release.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
