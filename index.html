@@ -1267,19 +1267,19 @@ function dieSVG(n){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${(DICE_POS[n]||[]).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#1ea5f7"/>`).join('')}</svg>`;
 }
 function diceHTML(divisor,quotient){
-  // Practice: one white die per divisor; each die shows quotient blue pips.
-  // Example: 12 ÷ 3 = 4 becomes 3 dice, each with 4 blue dots.
+  // Practice: one white die per quotient; each die shows divisor blue pips.
+  // Example: 12 ÷ 3 = 4 becomes 4 dice, each with 3 blue dots.
   const row=document.createElement('div');
   row.className='dice-row';
-  row.style.setProperty('--cols',String(Math.min(divisor,5)));
+  row.style.setProperty('--cols',String(Math.min(quotient,5)));
   row.setAttribute('role','img');
   row.setAttribute('aria-label',lang==='fa'
-    ?`${countLabel(divisor)} تاس، هر تاس ${countLabel(quotient)} نقطه آبی`
-    :`${divisor} dice, each with ${quotient} blue dots`);
-  for(let i=0;i<divisor;i++){
+    ?`${countLabel(quotient)} تاس، هر تاس ${countLabel(divisor)} نقطه آبی`
+    :`${quotient} dice, each with ${divisor} blue dots`);
+  for(let i=0;i<quotient;i++){
     const die=document.createElement('div');
     die.className='pdie';
-    die.innerHTML=dieSVG(quotient);
+    die.innerHTML=dieSVG(divisor);
     die.setAttribute('aria-hidden','true');
     row.append(die);
   }
