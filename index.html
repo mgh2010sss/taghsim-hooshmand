@@ -167,6 +167,7 @@ html[lang="en"] .question .qm{transform:none}
 .mem-card.equation{background:linear-gradient(145deg,#fff,#d9f1ff);color:#174e68;box-shadow:0 5px 0 #80afc8,0 8px 12px rgba(0,0,0,0.1);font-size:clamp(15px,4vw,20px);text-shadow:none}
 .mem-card.answer{background:linear-gradient(145deg,#cceeff,#7ed0f3);color:#075275;box-shadow:0 5px 0 #369bc8,0 8px 12px rgba(0,0,0,0.1);font-size:clamp(22px,6vw,32px);text-shadow:none}
 .mem-card.matched{background:linear-gradient(145deg,#a9f1bd,#36c56d);color:#064c29;box-shadow:0 5px 0 #21864b,0 8px 12px rgba(54,197,109,0.3);cursor:default;pointer-events:none;animation:targetPop 0.45s cubic-bezier(0.175,0.885,0.32,1.275);text-shadow:none}
+.mem-card.wrong{background:linear-gradient(145deg,#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 5px 0 #a83b37,0 8px 12px rgba(237,91,85,0.28);text-shadow:none}
 
 .which-grid{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto;direction:ltr}
 .which-option{min-height:64px;border-radius:14px;border:3px solid #141414;background:linear-gradient(145deg,#fff,#d9f1ff);box-shadow:0 5px 0 #80afc8,0 8px 12px rgba(0,0,0,0.1);font-size:clamp(24px,6.5vw,32px);font-weight:1000;display:flex;align-items:center;justify-content:center;gap:6px;transition:0.15s;padding:8px 12px;text-shadow:none;direction:ltr;cursor:pointer;width:100%}
@@ -1437,11 +1438,13 @@ function flipMemoryCard(idx){
         }
       },450);
     }else{
-      // در بازی حافظه پاسخ‌های ناموفق پرتکرارند؛ افکت خطا عمداً پخش نمی‌شود.
+      // نمایش قرمز برای دو کارت انتخاب‌شدهٔ اشتباه؛ بدون پخش افکت خطا.
+      if(e1)e1.classList.add('wrong');
+      if(e2)e2.classList.add('wrong');
       later(()=>{
         if(memoryGameId !== myGameId) return;  // ← timeout کهنه
-        if(e1){e1.classList.remove(c1.type);e1.classList.add('hidden');e1.textContent=cardBackChar();}
-        if(e2){e2.classList.remove(c2.type);e2.classList.add('hidden');e2.textContent=cardBackChar();}
+        if(e1){e1.classList.remove(c1.type,'wrong');e1.classList.add('hidden');e1.textContent=cardBackChar();}
+        if(e2){e2.classList.remove(c2.type,'wrong');e2.classList.add('hidden');e2.textContent=cardBackChar();}
         memoryFlipped=[];
         memoryLocked=false;
       },800);
