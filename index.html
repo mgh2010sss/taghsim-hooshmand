@@ -443,6 +443,17 @@ body{padding:0}
     <button class="mainbtn games-btn" data-go="gamesPick" id="btnGames">🎮 بازی</button>
     <button class="mainbtn quiz" data-go="quizPick" id="btnQuiz" aria-label="آزمون"><svg class="menu-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="3.5" width="18" height="21" rx="3" fill="#ffffff" stroke="#164d72" stroke-width="2.2"/><path d="M10 10h8M10 15h8M10 20h5" stroke="#164d72" stroke-width="2.2" stroke-linecap="round"/><path d="m8 10 1 1 2-2" stroke="#0a8c62" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>آزمون</span></button>
     <button class="mainbtn settings-btn" data-go="settings" id="btnSettings" aria-label="تنظیمات"><svg class="menu-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M11.5 3.5h5l.8 3a8 8 0 0 1 1.8 1l2.9-1 2.5 4.3-2.1 2.2a8 8 0 0 1 0 2l2.1 2.2-2.5 4.3-2.9-1a8 8 0 0 1-1.8 1l-.8 3h-5l-.8-3a8 8 0 0 1-1.8-1l-2.9 1-2.5-4.3 2.1-2.2a8 8 0 0 1 0-2l-2.1-2.2L6 6.5l2.9 1a8 8 0 0 1 1.8-1z" fill="#ffffff" stroke="#514477" stroke-width="1.7" stroke-linejoin="round"/><circle cx="14" cy="14" r="3.4" fill="#8a6cc4" stroke="#514477" stroke-width="1.7"/></svg><span>تنظیمات</span></button>
+    <button class="mainbtn support-btn" data-go="support" id="btnSupport">💚 حمایت از ما</button>
+  </div>
+</section>
+
+<section id="support" class="screen">
+  <div class="panel center" style="padding:24px">
+    <div class="section-title" id="supportTitle">💚 حمایت از ما</div>
+    <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;margin:8px 0 18px">«تقسیم هوشمند» رایگان است. اگر این برنامه برایتان مفید بوده، بهترین راه حمایت از ادامهٔ توسعهٔ آن، معرفی برنامه به دوستان، والدین و آموزگاران و به‌اشتراک‌گذاشتن دیدگاه‌هایتان است.</p>
+    <button class="mainbtn practice" id="supportShare" style="width:100%;margin:8px 0">📤 معرفی برنامه به دوستان</button>
+    <button class="mainbtn quiz" id="supportSettings" style="width:100%;margin:8px 0">💬 راه‌های ارتباط و بازخورد</button>
+    <p class="notice center" id="supportFoot" style="margin-top:16px;line-height:1.9">استفاده از برنامه رایگان می‌ماند. از همراهی و بازخورد شما سپاسگزاریم.</p>
   </div>
 </section>
 
@@ -1058,6 +1069,9 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   if(id==='learn')renderTables();
   if(id==='practice')renderPracticeTables();
 });
+$('#supportShare').onclick=()=>$('#btnShare').click();
+$('#supportSettings').onclick=()=>show('settings');
+function resetSupportDetails(){}
 
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){ stopMemoryTimer(); }
@@ -1194,14 +1208,10 @@ function dieSVG(n){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${(DICE_POS[n]||[]).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#1ea5f7"/>`).join('')}</svg>`;
 }
 function diceHTML(divisor,quotient){
-  const picked=objectChoice(divisor,quotient),rows=layoutFor(divisor);
-  let html='<div class="groups" aria-hidden="true">';
-  for(let g=0;g<quotient;g++){
-    html+='<div class="group" style="grid-template-columns:repeat('+Math.max(...rows)+',auto)">';
-    rows.forEach(cnt=>{for(let j=0;j<cnt;j++)html+='<span class="obj" data-size="'+picked.size+'">'+picked.emoji+'</span>';});
-    html+='</div>';
-  }
-  return html+'</div>';
+  const cols=Math.min(5,quotient);
+  return '<div class="dice-row" style="--cols:'+cols+'" aria-hidden="true">'+
+    Array.from({length:quotient},()=>'<div class="pdie">'+dieSVG(divisor)+'</div>').join('')+
+    '</div>';
 }
 
 /* ============ عدد هدف ============ */
@@ -1916,6 +1926,12 @@ function setLang(v){
   $('#practiceDoneTitle').textContent=v==='fa'?'تمرین تمام شد 🌟':'Practice finished 🌟';
   $('#practiceDoneText').textContent=v==='fa'?'۱۰ تمرین تقسیم را پاسخ دادی.':'You answered 10 division questions.';
   $('#practiceAgain').textContent=v==='fa'?'انتخاب مقسوم‌علیه دیگر':'Choose another divisor';
+  $('#btnSupport').textContent=v==='fa'?'💚 حمایت از ما':'💚 Support Us';
+  $('#supportTitle').textContent=v==='fa'?'💚 حمایت از ما':'💚 Support Us';
+  $('#supportIntro').textContent=v==='fa'?'«تقسیم هوشمند» رایگان است. اگر این برنامه برایتان مفید بوده، بهترین راه حمایت از ادامهٔ توسعهٔ آن، معرفی برنامه به دوستان، والدین و آموزگاران و به‌اشتراک‌گذاشتن دیدگاه‌هایتان است.':'Smart Division is free. If you find it useful, the best way to support its continued development is to share it with friends, parents and teachers and send us your feedback.';
+  $('#supportShare').textContent=v==='fa'?'📤 معرفی برنامه به دوستان':'📤 Share with friends';
+  $('#supportSettings').textContent=v==='fa'?'💬 راه‌های ارتباط و بازخورد':'💬 Contact and feedback';
+  $('#supportFoot').textContent=v==='fa'?'استفاده از برنامه رایگان می‌ماند. از همراهی و بازخورد شما سپاسگزاریم.':'The app will remain free to use. Thank you for your support and feedback.';
 
   $('#targetLabel').textContent=v==='fa'?'🎯 خارج‌قسمت هدف':'🎯 Target Quotient';
   $('#targetDoneTitle').textContent=v==='fa'?'آفرین! 🎉':'Well done! 🎉';
