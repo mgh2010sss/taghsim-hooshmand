@@ -1267,34 +1267,23 @@ function dieSVG(n){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${(DICE_POS[n]||[]).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#1ea5f7"/>`).join('')}</svg>`;
 }
 function diceHTML(divisor,quotient){
-  // In practice, show divisor groups, each containing quotient objects.
-  // Example: 12 ÷ 3 = 4 becomes 3 groups of 4.
-  const picked=objectChoice(divisor,quotient);
-  const rows=layoutFor(quotient);
-  const groups=document.createElement('div');
-  groups.className='groups'+(divisor>=5?' twocol':'');
-  groups.setAttribute('role','img');
-  groups.setAttribute('aria-label',lang==='fa'
-    ?`${countLabel(divisor)} دسته ${countLabel(quotient)} تایی`
-    :`${divisor} groups of ${quotient}`);
+  // Practice: one white die per divisor; each die shows quotient blue pips.
+  // Example: 12 ÷ 3 = 4 becomes 3 dice, each with 4 blue dots.
+  const row=document.createElement('div');
+  row.className='dice-row';
+  row.style.setProperty('--cols',String(Math.min(divisor,5)));
+  row.setAttribute('role','img');
+  row.setAttribute('aria-label',lang==='fa'
+    ?`${countLabel(divisor)} تاس، هر تاس ${countLabel(quotient)} نقطه آبی`
+    :`${divisor} dice, each with ${quotient} blue dots`);
   for(let i=0;i<divisor;i++){
-    const box=document.createElement('div');
-    box.className='group';
-    box.style.gridTemplateColumns=`repeat(${Math.max(...rows)},auto)`;
-    rows.forEach((cnt,r)=>{for(let j=0;j<cnt;j++){
-      const item=document.createElement('span');
-      item.className='obj';
-      item.dataset.size=picked.size;
-      item.dataset.emoji=picked.emoji;
-      item.textContent=picked.emoji;
-      item.setAttribute('aria-hidden','true');
-      item.style.gridRow=String(r+1);
-      item.style.gridColumn=String(j+1);
-      box.append(item);
-    }});
-    groups.append(box);
+    const die=document.createElement('div');
+    die.className='pdie';
+    die.innerHTML=dieSVG(quotient);
+    die.setAttribute('aria-hidden','true');
+    row.append(die);
   }
-  return groups.outerHTML;
+  return row.outerHTML;
 }
 
 /* ============ عدد هدف ============ */
