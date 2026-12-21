@@ -62,8 +62,8 @@ jobs:
             .toFile('resources/icon.png')
             .then(() => console.log('Division launcher icon generated'));
           NODE
-          npx capacitor-assets generate --android
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Configure native Android app
@@ -73,6 +73,8 @@ jobs:
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           s = manifest.read_text()
           s = s.replace('android:exported="true"', 'android:exported="true" android:screenOrientation="portrait"')
+          s = s.replace('android:icon="@drawable/ic_launcher"', 'android:icon="@mipmap/ic_launcher"')
+          s = s.replace('android:roundIcon="@drawable/ic_launcher"', 'android:roundIcon="@mipmap/ic_launcher"')
           manifest.write_text(s)
           main = Path("android/app/src/main/java/com/mgh2010sss/taghsimhooshmand/MainActivity.java")
           main.parent.mkdir(parents=True, exist_ok=True)
