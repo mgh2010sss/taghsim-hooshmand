@@ -768,7 +768,7 @@ body{padding:0}
 <script>
 const $=s=>document.querySelector(s);
 let lang='fa', teacher='girl', table=2, step=0;
-let practiceTable=2, practiceNum=0, practiceLocked=false, practiceCorrect=0, practiceWrong=0;
+let practiceTable=2, practiceNum=0, practiceOrder=[], practiceLocked=false, practiceCorrect=0, practiceWrong=0;
 let quizLevel='easy', quizList=[], quizIndex=0, quizScore=0, quizLocked=false;
 let quizMode='choices';
 let typedAnswer='';
@@ -1214,12 +1214,12 @@ function makeChoices(answer,spread){
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 
 /* ============ تمرین ============ */
-function renderPracticeTables(){let root=$('#practiceTables');root.innerHTML='';for(let i=1;i<=10;i++){let b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};root.append(b)}}
+function renderPracticeTables(){let root=$('#practiceTables');root.innerHTML='';for(let i=1;i<=10;i++){let b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceOrder=shuffle(Array.from({length:10},(_,index)=>index+1));practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};root.append(b)}}
 function nextPracticeQuestion(){
   if(!$('#practiceRun').classList.contains('active')) return;
   if(practiceNum>=10){show('practiceDone');showOutcomeEffect(practiceWrong<=4,'practice');return}
   practiceLocked=false;practiceNum++;
-  const a=practiceTable,b=practiceNum,answer=b;
+  const a=practiceTable,b=practiceOrder[practiceNum-1],answer=b;
   $('#practiceMeter').textContent=lang==='fa'?`سؤال ${countLabel(practiceNum)} از ۱۰`:`Question ${practiceNum} of 10`;
   $('#practiceQ').innerHTML='<div class="q-line">'+questionHTML(a,b)+'</div>'+diceHTML(a,b);
   $('#practiceFeedback').textContent='';
