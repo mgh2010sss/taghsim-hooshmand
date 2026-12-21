@@ -1,0 +1,16 @@
+name: Export HTML download
+on:
+  push:
+    paths:
+      - 'index.html'
+      - '.github/workflows/export-html-download.yml'
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taghsim-hooshmand-html
+          path: index.html
+          if-no-files-found: error
