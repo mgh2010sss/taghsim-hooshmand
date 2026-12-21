@@ -1,7 +1,7 @@
 const fs=require('fs');
 const vm=require('vm');
 const html=fs.readFileSync('index.html','utf8');
-const script=(html.match(/<script>([\\s\\S]*?)<\\/script>/)||[])[1];
+const script=(html.match(/<script>([\s\S]*?)<\/script>/)||[])[1];
 if(!script) throw new Error('Inline app script not found');
 new vm.Script(script,{filename:'index.html'});
 const mustHave=['تقسیم هوشمند','function renderLesson()','function questionHTML(divisor,quotient)','function nextPracticeQuestion()','function buildQuizList(level)','function generateWhichRound()','function nextTFRound()','function nextMatchRound()','function nextDuelQuestion()'];
