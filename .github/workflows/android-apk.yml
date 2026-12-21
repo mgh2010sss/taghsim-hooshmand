@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
-      - 'division-icon.svg'
+      - 'division-icon.webp'
       - 'manifest.webmanifest'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
           mkdir -p www resources
           cp index.html www/index.html
           cp manifest.webmanifest www/manifest.webmanifest
-          cp division-icon.svg www/division-icon.svg
+          cp division-icon.webp www/division-icon.webp
           cat > package.json <<'EOF'
           {
             "name": "taghsim-hooshmand-android",
@@ -65,7 +65,7 @@ jobs:
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/assets sharp
           node <<'NODE'
           const sharp = require('sharp');
-          sharp('division-icon.svg')
+          sharp('division-icon.webp')
             .resize(1024, 1024, { fit: 'contain', background: { r: 217, g: 244, b: 228, alpha: 1 } })
             .png()
             .toFile('resources/icon.png')
