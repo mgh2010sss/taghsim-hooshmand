@@ -120,6 +120,54 @@ jobs:
           """)
           PY
 
+      - name: Configure the shared multiplication-app signing key when available
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          present=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            value="${!name}"
+            if [ -n "$value" ]; then present=$((present+1)); fi
+          done
+          if [ "$present" -eq 0 ]; then
+            echo "::warning::Division repository does not yet have the shared release-signing secrets; building with the temporary debug signing key."
+            exit 0
+          fi
+          if [ "$present" -ne 4 ]; then
+            echo "::error::Signing secrets are incomplete. Add all four ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shared-release.keystore"
+          test -s "$RUNNER_TEMP/shared-release.keystore"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          s += """
+          android {
+              signingConfigs {
+                  sharedRelease {
+                      storeFile file(System.getenv("RUNNER_TEMP") + "/shared-release.keystore")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.sharedRelease
+                  }
+              }
+          }
+          """
+          p.write_text(s)
+          PY
+          echo "Shared multiplication-app signing configuration applied."
+
       - name: Build optimized Release APK
         run: |
           cd android
