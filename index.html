@@ -139,8 +139,16 @@ html[lang="en"] .question .qm{transform:none}
 
 #quizDone .mainbtn,#targetDone .mainbtn,#memoryDone .mainbtn,#whichDone .mainbtn,#matchDone .mainbtn,#tfDone .mainbtn{width:min(100%,320px);margin-left:auto;margin-right:auto}
 
-.duel-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;direction:ltr}
-.duel-options .choice{aspect-ratio:auto;height:clamp(60px,15vw,90px);font-size:clamp(30px,8vw,50px);border-radius:15px}
+.duel-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;max-width:450px;margin:0 auto;direction:ltr}
+.duel-options .choice{aspect-ratio:1/1;width:100%;min-width:0;height:auto;font-size:clamp(30px,8vw,50px);border-radius:15px;padding:0}
+.duel-screen.active{height:calc(100vh - 154px);height:calc(100dvh - 154px);min-height:0;max-height:calc(100dvh - 154px);flex:0 0 auto;overflow:hidden;gap:0}
+.duel-panel{height:100%;min-height:0;max-height:100%;padding:8px 10px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-rows:minmax(0,1fr) 8px minmax(0,1fr);gap:4px;overflow:hidden}
+.duel-player{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-height:0;width:100%;overflow:hidden}
+.duel-question{width:100%;max-width:100%;min-height:clamp(76px,15vh,112px);height:clamp(76px,15vh,112px);display:flex;align-items:center;justify-content:center;margin:0 auto 3px!important;padding:8px 10px;font-size:clamp(50px,13vw,82px)!important;line-height:1.05;white-space:nowrap;overflow:hidden}
+.duel-score{flex:0 0 auto;text-align:center;font-size:clamp(18px,5vw,25px);font-weight:900;color:#176a50;line-height:1.1;margin:0 0 4px}
+.duel-divider{height:0;border-top:2px dashed #b9c9c0;width:88%;margin:0 auto;align-self:center}
+@media(max-height:700px){.duel-question{height:clamp(66px,13vh,88px);min-height:clamp(66px,13vh,88px);font-size:clamp(42px,11vw,68px)!important}.duel-options{gap:5px}.duel-panel{padding-top:5px;padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+@media(max-width:360px){.duel-options{gap:4px}.duel-options .choice{border-width:3px;font-size:clamp(25px,7vw,34px)}}
 .rotate-180{transform:rotate(180deg)}
 
 @keyframes targetPop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
@@ -512,6 +520,7 @@ body{padding:0}
       <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
       <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
 <button class="mainbtn" id="btnDivisionMaze" style="background:linear-gradient(145deg,#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 #8062c0,0 12px 18px #9cbeb0;">🧭 مسیر‌یابی تقسیم</button>
+<button class="mainbtn" id="lvDuel" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;">⚔️ مسابقه دو نفره</button>
     </div>
   </div>
 
@@ -707,8 +716,7 @@ body{padding:0}
       <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۳۲ سؤال</button>
       <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۴۰ سؤال</button>
       <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی</button>
-      <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
-<button class="mainbtn" id="btnMissingQuiz" style="background:linear-gradient(145deg,#ffd0df,#ff91b3);color:#812d50;box-shadow:0 7px 0 #d96b91,0 12px 18px #9cbeb0;">🔎 پیدا کردن عدد گمشده</button>
+      <button class="mainbtn" id="btnMissingQuiz" style="background:linear-gradient(145deg,#ffd0df,#ff91b3);color:#812d50;box-shadow:0 7px 0 #d96b91,0 12px 18px #9cbeb0;">🔎 پیدا کردن عدد گمشده</button>
     </div>
   </div>
 
@@ -762,17 +770,17 @@ body{padding:0}
   </div>
 </section>
 
-<section id="duel" class="screen">
-  <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;min-height:80vh;padding:15px;">
-    <div class="rotate-180" style="text-align:center;">
-      <div class="question" id="duelQTextP1" style="margin:0 auto 10px auto;font-size:clamp(48px,12vw,84px);"></div>
-      <div style="font-size:26px;font-weight:900;color:#176a50;margin-bottom:10px;" id="duelP1Score">۰</div>
-      <div class="duel-options" id="duelP1Grid"></div>
+<section id="duel" class="screen duel-screen">
+  <div class="panel duel-panel">
+    <div class="duel-player duel-player-top">
+      <div class="question duel-question rotate-180" id="duelQTextP1"></div>
+      <div class="duel-score rotate-180" id="duelP1Score">۰</div>
+      <div class="duel-options rotate-180" id="duelP1Grid"></div>
     </div>
-    <div style="text-align:center;margin:10px 0;"><div style="border-top:2px dashed #ccc;width:80%;margin:0 auto;"></div></div>
-    <div style="text-align:center;">
-      <div class="question" id="duelQTextP2" style="margin:0 auto 10px auto;font-size:clamp(48px,12vw,84px);"></div>
-      <div style="font-size:26px;font-weight:900;color:#176a50;margin-bottom:10px;" id="duelP2Score">۰</div>
+    <div class="duel-divider" aria-hidden="true"></div>
+    <div class="duel-player duel-player-bottom">
+      <div class="question duel-question" id="duelQTextP2"></div>
+      <div class="duel-score" id="duelP2Score">۰</div>
       <div class="duel-options" id="duelP2Grid"></div>
     </div>
   </div>
@@ -1087,7 +1095,7 @@ const backMap={
   memoryGame:'gamesPick',memoryDone:'gamesPick',
   whichGame:'gamesPick',whichDone:'gamesPick',
   tfGame:'gamesPick',tfDone:'gamesPick',matchGame:'gamesPick',matchDone:'gamesPick',
-  quizPick:'home',quiz:'quizPick',quizDone:'quizPick',settings:'home',support:'home',duel:'quizPick',duelDone:'quizPick',quickReview:'lesson'
+  quizPick:'home',quiz:'quizPick',quizDone:'quizPick',settings:'home',support:'home',duel:'gamesPick',duelDone:'gamesPick',quickReview:'lesson'
 };
 
 function stopMemoryTimer(){
@@ -2191,7 +2199,7 @@ function finishDuel(){
 
 $('#lvDuel').onclick=startDuel;
 $('#duelAgainBtn').onclick=startDuel;
-$('#duelBackBtn').onclick=()=>show('quizPick');
+$('#duelBackBtn').onclick=()=>show('gamesPick');
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.level));
 $('#quizAgain').onclick=()=>startQuiz(quizLevel);
 $('#quizPickAgain').onclick=()=>show('quizPick');
@@ -2219,6 +2227,7 @@ function setLang(v){
   $('#btnMemoryGame').textContent=v==='fa'?'🃏 بازی حافظه':'🃏 Memory Game';
   $('#btnWhichGame').textContent=v==='fa'?'🔍 کدام درست است؟':'🔍 Which is correct?';
   $('#btnDivisionMaze').textContent=v==='fa'?'🧭 مسیر‌یابی تقسیم':'🧭 Division Maze';
+  $('#lvDuel').textContent=v==='fa'?'⚔️ مسابقه دو نفره':'⚔️ Two-player Duel';
   $('#btnMissingQuiz').textContent=v==='fa'?'🔎 پیدا کردن عدد گمشده':'🔎 Find the Missing Number';
   $('#mazeTitle').textContent=v==='fa'?'🧭 مسیر‌یابی تقسیم':'🧭 Division Maze';
   $('#mazeDoneTitle').textContent=v==='fa'?'🏆 مسیر‌یابی تمام شد!':'🏆 Maze completed!';
