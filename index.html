@@ -144,6 +144,8 @@ html[lang="en"] .question .qm{transform:none}
 .duel-screen.active{height:calc(100vh - 154px);height:calc(100dvh - 154px);min-height:0;max-height:calc(100dvh - 154px);flex:0 0 auto;overflow:hidden;gap:0}
 .duel-panel{height:100%;min-height:0;max-height:100%;padding:8px 10px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-rows:minmax(0,1fr) 8px minmax(0,1fr);gap:4px;overflow:hidden}
 .duel-player{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-height:0;width:100%;overflow:hidden}
+/* بازیکن بالا: گزینه‌ها در لبه بالایی و سؤال رو به مرکز صفحه */
+.duel-player-top{flex-direction:column-reverse}
 .duel-question{width:100%;max-width:100%;min-height:clamp(76px,15vh,112px);height:clamp(76px,15vh,112px);display:flex;align-items:center;justify-content:center;margin:0 auto 3px!important;padding:8px 10px;font-size:clamp(50px,13vw,82px)!important;line-height:1.05;white-space:nowrap;overflow:hidden}
 .duel-score{flex:0 0 auto;text-align:center;font-size:clamp(18px,5vw,25px);font-weight:900;color:#176a50;line-height:1.1;margin:0 0 4px}
 .duel-divider{height:0;border-top:2px dashed #b9c9c0;width:88%;margin:0 auto;align-self:center}
