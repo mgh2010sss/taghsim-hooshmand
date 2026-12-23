@@ -434,6 +434,30 @@ body{padding:0}
 #support #support300:active{transform:translateY(4px);box-shadow:0 1px 0 #8062c0}
 #support #supportCustom:active{transform:translateY(4px);box-shadow:0 1px 0 #36a979}
 .support-option.custom{background:linear-gradient(145deg,#e1d4ff,#a98bea);color:#493078;box-shadow:0 5px 0 #8062c0,0 8px 13px #789d8a55}
+
+/* آزمون پیدا کردن عدد گمشده */
+.missing-equation{direction:ltr;display:flex;align-items:center;justify-content:center;gap:clamp(7px,2vw,14px);width:100%;min-height:112px;margin:12px auto 18px;padding:12px 8px;background:linear-gradient(145deg,#fff,#eaf7ff);border:4px solid #fff;border-radius:20px;box-shadow:0 6px 0 #6bc8ef,0 10px 20px #567e7b33;font-size:clamp(34px,10vw,64px);font-weight:1000;color:#173c35;white-space:nowrap}
+.missing-hole{display:inline-grid;place-items:center;min-width:1.05em;padding:0 5px;border:3px dashed #e58b32;border-radius:12px;background:#fff0c7;color:#b45309}
+.missing-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:510px;margin:0 auto}
+.missing-choice{min-height:86px;border:4px solid #fff;border-radius:18px;background:linear-gradient(145deg,#fff,#d9f1ff);box-shadow:0 6px 0 #80afc8,0 10px 14px #567e7b44;color:#174e68;font-size:clamp(30px,8vw,48px);font-weight:1000}
+.missing-choice.correct{background:linear-gradient(#a9f1bd,#36c56d);color:#064c29;box-shadow:0 6px 0 #21864b}
+.missing-choice.wrong{background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 6px 0 #a83b37}
+.missing-choice:disabled{cursor:default}
+.missing-feedback{min-height:30px;text-align:center;font-size:18px;font-weight:900;margin-top:12px;color:#176a50}
+.missing-stat{font-size:clamp(28px,8vw,44px);font-weight:1000;color:#176a50;margin:16px 0}
+/* بازی مسیر‌یابی تقسیم */
+.maze-instruction{text-align:center;font-size:clamp(16px,4.4vw,20px);font-weight:900;line-height:1.7;color:#176a50;margin:0 0 6px}
+.maze-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:590px;margin:8px auto 0;direction:ltr}
+.maze-cell{position:relative;min-width:0;aspect-ratio:1.12;border:3px solid #fff;border-radius:13px;background:linear-gradient(145deg,#fff,#d9f1ff);box-shadow:0 4px 0 #80afc8,0 7px 10px #567e7b33;color:#174e68;font-size:clamp(13px,3.6vw,22px);font-weight:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;direction:ltr;line-height:1.2}
+.maze-cell small{font-size:clamp(9px,2.4vw,12px);font-weight:900;line-height:1}
+.maze-cell.current{background:linear-gradient(#ffe98b,#ffc34d);color:#754500;box-shadow:0 4px 0 #d69a32}
+.maze-cell.visited{background:linear-gradient(#a9f1bd,#36c56d);color:#064c29;box-shadow:0 4px 0 #21864b}
+.maze-cell.goal{border-color:#ffcf56}
+.maze-cell.wrong{background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 4px 0 #a83b37;animation:shake .35s}
+.maze-cell:disabled{opacity:1;cursor:default}
+.maze-progress{text-align:center;font-weight:1000;font-size:18px;color:#176a50;margin:2px 0}
+@media(max-width:390px){.maze-grid{gap:6px}.maze-cell{border-width:2px;border-radius:10px;font-size:clamp(12px,3.5vw,16px)}.missing-equation{min-height:92px}}
+
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -487,7 +511,25 @@ body{padding:0}
       <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
       <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
       <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
+<button class="mainbtn" id="btnDivisionMaze" style="background:linear-gradient(145deg,#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 #8062c0,0 12px 18px #9cbeb0;">🧭 مسیر‌یابی تقسیم</button>
     </div>
+  </div>
+
+<section id="divisionMaze" class="screen">
+  <div class="panel">
+    <div class="section-title" id="mazeTitle">🧭 مسیر‌یابی تقسیم</div>
+    <div class="maze-progress" id="mazeProgress"></div>
+    <p class="maze-instruction" id="mazeInstruction">از خانهٔ شروع، با انتخاب عبارت‌های تقسیم درست به مقصد برس.</p>
+    <div class="maze-grid" id="mazeGrid"></div>
+    <div class="missing-feedback" id="mazeFeedback" aria-live="polite"></div>
+  </div>
+</section>
+<section id="mazeDone" class="screen">
+  <div class="panel center">
+    <div class="section-title" id="mazeDoneTitle">🏆 مسیر‌یابی تمام شد!</div>
+    <div class="missing-stat" id="mazeDoneScore"></div>
+    <button class="mainbtn practice" id="mazeAgain">🔁 دوباره بازی کن</button>
+    <button class="mainbtn games-btn" id="mazeBack">🎮 بازگشت به بازی‌ها</button>
   </div>
 </section>
 
@@ -665,7 +707,26 @@ body{padding:0}
       <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۴۰ سؤال</button>
       <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی</button>
       <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
+<button class="mainbtn" id="btnMissingQuiz" style="background:linear-gradient(145deg,#ffd0df,#ff91b3);color:#812d50;box-shadow:0 7px 0 #d96b91,0 12px 18px #9cbeb0;">🔎 پیدا کردن عدد گمشده</button>
     </div>
+  </div>
+
+<section id="missingQuiz" class="screen">
+  <div class="panel">
+    <div class="section-title" id="missingQuizTitle">🔎 پیدا کردن عدد گمشده</div>
+    <div class="meter" id="missingQuizMeter"></div>
+    <div class="missing-equation" id="missingQuizEquation"></div>
+    <div class="missing-answers" id="missingQuizAnswers"></div>
+    <div class="missing-feedback" id="missingQuizFeedback" aria-live="polite"></div>
+  </div>
+</section>
+<section id="missingDone" class="screen">
+  <div class="panel center">
+    <div class="section-title" id="missingDoneTitle">آزمون تمام شد!</div>
+    <div class="missing-stat" id="missingDoneScore"></div>
+    <div id="missingDoneStats" style="font-size:18px;font-weight:900;margin:8px 0 18px;color:#176a50"></div>
+    <button class="mainbtn practice" id="missingAgain">🔁 دوباره آزمون بده</button>
+    <button class="mainbtn quiz" id="missingBack">🎚 بازگشت به آزمون‌ها</button>
   </div>
 </section>
 
@@ -771,6 +832,15 @@ let lang='fa', teacher='girl', table=2, step=0;
 let practiceTable=2, practiceNum=0, practiceOrder=[], practiceLocked=false, practiceCorrect=0, practiceWrong=0;
 let quizLevel='easy', quizList=[], quizIndex=0, quizScore=0, quizLocked=false;
 let quizMode='choices';
+let missingQuizList=[],missingQuizIndex=0,missingQuizScore=0,missingQuizWrong=0,missingQuizLocked=false;
+const DIVISION_MAZE_ROUTES=[
+  [0,1,2,3,7,11,15],
+  [0,1,5,6,10,11,15],
+  [0,1,5,9,10,14,15],
+  [0,4,5,9,10,14,15],
+  [0,4,8,9,13,14,15]
+];
+let mazeStage=0,mazeOrder=[],mazeRoute=[],mazeCells=[],mazeVisited=[],mazeCurrent=0,mazeMistakes=0;
 let typedAnswer='';
 let wrongAnswers=[];
 let isReviewing=false;
@@ -1011,7 +1081,7 @@ function announceDivisionQuestion(){return false}
 /* ============ ناوبری ============ */
 const backMap={
   learn:'home',lesson:'learn',practice:'home',practiceRun:'practice',practiceDone:'practice',
-  gamesPick:'home',targetGame:'gamesPick',targetDone:'gamesPick',
+  gamesPick:'home',targetGame:'gamesPick',targetDone:'gamesPick',divisionMaze:'gamesPick',mazeDone:'gamesPick',missingQuiz:'quizPick',missingDone:'quizPick',
   memoryGame:'gamesPick',memoryDone:'gamesPick',
   whichGame:'gamesPick',whichDone:'gamesPick',
   tfGame:'gamesPick',tfDone:'gamesPick',matchGame:'gamesPick',matchDone:'gamesPick',
@@ -1776,6 +1846,138 @@ function finishMatchGame(){
 $('#matchAgain').onclick=startMatchGame;
 $('#matchBack').onclick=()=>show('gamesPick');
 
+
+/* ============ آزمون پیدا کردن عدد گمشده ============ */
+function buildMissingQuizList(){
+  const list=[],used=new Set();
+  while(list.length<10){
+    const divisor=1+Math.floor(Math.random()*10);
+    const quotient=1+Math.floor(Math.random()*10);
+    const missingPart=Math.random()<.5?'dividend':'divisor';
+    const key=divisor+':'+quotient+':'+missingPart;
+    if(used.has(key))continue;
+    used.add(key);
+    list.push({divisor:divisor,quotient:quotient,dividend:divisor*quotient,missingPart:missingPart});
+  }
+  return shuffle(list);
+}
+function missingQuizChoices(item){
+  const answer=item.missingPart==='dividend'?item.dividend:item.divisor;
+  const max=item.missingPart==='dividend'?100:10;
+  const values=new Set([answer]);
+  let guard=0;
+  while(values.size<4&&guard++<300){
+    let candidate;
+    if(max===10){
+      candidate=answer+(Math.floor(Math.random()*7)-3);
+      if(candidate<1||candidate>10)candidate=1+Math.floor(Math.random()*10);
+    }else{
+      const offsets=[-12,-8,-5,-3,-2,-1,1,2,3,5,8,12];
+      candidate=answer+pick(offsets);
+      if(candidate<1||candidate>100)candidate=1+Math.floor(Math.random()*100);
+    }
+    values.add(candidate);
+  }
+  while(values.size<4)values.add(1+Math.floor(Math.random()*max));
+  return shuffle(Array.from(values));
+}
+function startMissingNumberQuiz(){
+  missingQuizList=buildMissingQuizList();missingQuizIndex=0;missingQuizScore=0;missingQuizWrong=0;missingQuizLocked=false;
+  show('missingQuiz');renderMissingQuizQuestion();
+}
+function renderMissingQuizQuestion(){
+  if(!$('#missingQuiz').classList.contains('active'))return;
+  if(missingQuizIndex>=missingQuizList.length){finishMissingNumberQuiz();return}
+  missingQuizLocked=false;
+  const item=missingQuizList[missingQuizIndex];
+  const answer=item.missingPart==='dividend'?item.dividend:item.divisor;
+  $('#missingQuizMeter').textContent=lang==='fa'?'سؤال '+countLabel(missingQuizIndex+1)+' از ۱۰':'Question '+(missingQuizIndex+1)+' of 10';
+  const left=item.missingPart==='dividend'?'<span class="missing-hole">؟</span>':'<span>'+countLabel(item.dividend)+'</span>';
+  const right=item.missingPart==='divisor'?'<span class="missing-hole">؟</span>':'<span>'+countLabel(item.divisor)+'</span>';
+  $('#missingQuizEquation').innerHTML=left+' <span>÷</span> '+right+' <span>=</span> <span>'+countLabel(item.quotient)+'</span>';
+  $('#missingQuizFeedback').textContent='';
+  const root=$('#missingQuizAnswers');root.innerHTML='';
+  missingQuizChoices(item).forEach(value=>{
+    const btn=document.createElement('button');btn.className='missing-choice';btn.textContent=countLabel(value);
+    btn.onclick=()=>answerMissingQuiz(btn,value,answer);root.append(btn);
+  });
+}
+function answerMissingQuiz(btn,value,answer){
+  if(missingQuizLocked)return;missingQuizLocked=true;
+  const buttons=Array.from($('#missingQuizAnswers').children);
+  buttons.forEach(b=>{b.disabled=true;if(Number(b.textContent.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))===answer)b.classList.add('correct')});
+  if(value===answer){missingQuizScore++;sayPraise();$('#missingQuizFeedback').textContent=lang==='fa'?'آفرین! پاسخ درست است.':'Great! That is correct.';}
+  else{missingQuizWrong++;btn.classList.add('wrong');sayWrong();$('#missingQuizFeedback').textContent=lang==='fa'?'پاسخ درست: '+countLabel(answer):'Correct answer: '+answer;}
+  later(()=>{missingQuizIndex++;renderMissingQuizQuestion()},850);
+}
+function finishMissingNumberQuiz(){
+  $('#missingDoneScore').textContent=countLabel(missingQuizScore)+' / ۱۰'.replace('۱۰',countLabel(10));
+  $('#missingDoneStats').textContent=lang==='fa'?'تعداد اشتباه: '+countLabel(missingQuizWrong):'Mistakes: '+missingQuizWrong;
+  show('missingDone');showOutcomeEffect(missingQuizWrong<=3,'game');
+}
+$('#missingAgain').onclick=startMissingNumberQuiz;
+$('#missingBack').onclick=()=>show('quizPick');
+$('#btnMissingQuiz').onclick=startMissingNumberQuiz;
+
+/* ============ بازی مسیر‌یابی تقسیم ============ */
+function startDivisionMaze(){
+  mazeStage=0;mazeOrder=shuffle([0,1,2,3,4]);mazeMistakes=0;
+  show('divisionMaze');startDivisionMazeStage();
+}
+function startDivisionMazeStage(){
+  if(!$('#divisionMaze').classList.contains('active'))return;
+  if(mazeStage>=5){finishDivisionMaze();return}
+  mazeRoute=DIVISION_MAZE_ROUTES[mazeOrder[mazeStage]].slice();
+  mazeVisited=[mazeRoute[0]];mazeCurrent=mazeRoute[0];mazeCells=[];
+  const pathSet=new Set(mazeRoute);
+  for(let i=0;i<16;i++){
+    const divisor=1+Math.floor(Math.random()*10),quotient=1+Math.floor(Math.random()*10);
+    const shownAnswer=pathSet.has(i)?quotient:(quotient===10?quotient-1:quotient+1);
+    mazeCells.push({dividend:divisor*quotient,divisor:divisor,answer:shownAnswer,correct:pathSet.has(i)});
+  }
+  $('#mazeFeedback').textContent='';
+  renderDivisionMaze();
+}
+function renderDivisionMaze(){
+  $('#mazeProgress').textContent=lang==='fa'?'مرحله '+countLabel(mazeStage+1)+' از ۵':'Stage '+(mazeStage+1)+' of 5';
+  $('#mazeInstruction').textContent=lang==='fa'?'از خانهٔ شروع حرکت کن؛ فقط خانهٔ کناری با عبارت تقسیم درست تو را به مقصد می‌رساند.':'Start at START. Move to an adjacent tile with a correct division equation to reach the FINISH.';
+  const root=$('#mazeGrid');root.innerHTML='';
+  mazeCells.forEach((cell,index)=>{
+    const btn=document.createElement('button');btn.className='maze-cell';
+    if(index===mazeCurrent)btn.classList.add('current');
+    if(mazeVisited.includes(index))btn.classList.add('visited');
+    if(index===15)btn.classList.add('goal');
+    const tag=index===0?'<small>'+(lang==='fa'?'شروع':'START')+'</small>':(index===15?'<small>'+(lang==='fa'?'مقصد':'FINISH')+'</small>':'');
+    btn.innerHTML='<span>'+countLabel(cell.dividend)+' ÷ '+countLabel(cell.divisor)+' = '+countLabel(cell.answer)+'</span>'+tag;
+    btn.disabled=mazeVisited.includes(index);
+    btn.onclick=()=>chooseDivisionMazeCell(index,btn);
+    root.append(btn);
+  });
+}
+function chooseDivisionMazeCell(index,btn){
+  if(mazeVisited.includes(index))return;
+  const adjacent=Math.abs(Math.floor(index/4)-Math.floor(mazeCurrent/4))+Math.abs((index%4)-(mazeCurrent%4))===1;
+  if(!adjacent||!mazeCells[index].correct){
+    mazeMistakes++;btn.classList.add('wrong');sayWrong();
+    $('#mazeFeedback').textContent=lang==='fa'?'این خانه مسیر درست نیست؛ یک خانهٔ کناری دیگر را امتحان کن.':'Not the right path. Try another adjacent tile.';
+    later(()=>btn.classList.remove('wrong'),650);return;
+  }
+  sayPraise();mazeVisited.push(index);mazeCurrent=index;
+  $('#mazeFeedback').textContent=lang==='fa'?'آفرین! مسیر را درست پیدا کردی.':'Correct! You found the path.';
+  renderDivisionMaze();
+  if(index===15){
+    mazeStage++;
+    later(()=>{if(mazeStage>=5)finishDivisionMaze();else startDivisionMazeStage()},700);
+  }
+}
+function finishDivisionMaze(){
+  $('#mazeDoneScore').textContent=lang==='fa'?'تعداد خطاها: '+countLabel(mazeMistakes):'Mistakes: '+mazeMistakes;
+  show('mazeDone');showOutcomeEffect(mazeMistakes<=5,'game');
+}
+$('#btnDivisionMaze').onclick=startDivisionMaze;
+$('#mazeAgain').onclick=startDivisionMaze;
+$('#mazeBack').onclick=()=>show('gamesPick');
+
 /* ============ آزمون — بدون سؤال‌های تکراری مفهومی ============ */
 function generateUniqueQuestions(minDivisor,maxDividend,count){
   const pairs=[];
@@ -2014,6 +2216,16 @@ function setLang(v){
   $('#btnTargetGame').textContent=v==='fa'?'🎯 خارج‌قسمت هدف':'🎯 Target Quotient';
   $('#btnMemoryGame').textContent=v==='fa'?'🃏 بازی حافظه':'🃏 Memory Game';
   $('#btnWhichGame').textContent=v==='fa'?'🔍 کدام درست است؟':'🔍 Which is correct?';
+  $('#btnDivisionMaze').textContent=v==='fa'?'🧭 مسیر‌یابی تقسیم':'🧭 Division Maze';
+  $('#btnMissingQuiz').textContent=v==='fa'?'🔎 پیدا کردن عدد گمشده':'🔎 Find the Missing Number';
+  $('#mazeTitle').textContent=v==='fa'?'🧭 مسیر‌یابی تقسیم':'🧭 Division Maze';
+  $('#mazeDoneTitle').textContent=v==='fa'?'🏆 مسیر‌یابی تمام شد!':'🏆 Maze completed!';
+  $('#mazeAgain').textContent=v==='fa'?'🔁 دوباره بازی کن':'🔁 Play again';
+  $('#mazeBack').textContent=v==='fa'?'🎮 بازگشت به بازی‌ها':'🎮 Back to Games';
+  $('#missingQuizTitle').textContent=v==='fa'?'🔎 پیدا کردن عدد گمشده':'🔎 Find the Missing Number';
+  $('#missingDoneTitle').textContent=v==='fa'?'آزمون تمام شد!':'Quiz finished!';
+  $('#missingAgain').textContent=v==='fa'?'🔁 دوباره آزمون بده':'🔁 Try again';
+  $('#missingBack').textContent=v==='fa'?'🎚 بازگشت به آزمون‌ها':'🎚 Back to quizzes';
 
   $('#chooseTitle').textContent=v==='fa'?'مقسوم‌علیه مورد نظر را انتخاب کن':'Choose a divisor';
   $('#lessonHint').textContent=v==='fa'?'به تصویرها نگاه کن و با هم بشماریم.':"Look at the pictures and let's count together.";
