@@ -842,7 +842,7 @@ const DIVISION_MAZE_ROUTES=[
   [0,4,5,9,10,14,15],
   [0,4,8,9,13,14,15]
 ];
-let mazeStage=0,mazeOrder=[],mazeRoute=[],mazeCells=[],mazeVisited=[],mazeCurrent=0,mazeMistakes=0;
+let mazeStage=0,mazeOrder=[],mazeRoute=[],mazeCells=[],mazeVisited=[],mazeCurrent=0,mazeMistakes=0,mazeLocked=false;
 let typedAnswer='';
 let wrongAnswers=[];
 let isReviewing=false;
@@ -1913,7 +1913,7 @@ function answerMissingQuiz(btn,value,answer){
   later(()=>{missingQuizIndex++;renderMissingQuizQuestion()},850);
 }
 function finishMissingNumberQuiz(){
-  $('#missingDoneScore').textContent=countLabel(missingQuizScore)+' / ۱۰'.replace('۱۰',countLabel(10));
+  $('#missingDoneScore').textContent=countLabel(missingQuizScore)+' / '+countLabel(10);
   $('#missingDoneStats').textContent=lang==='fa'?'تعداد اشتباه: '+countLabel(missingQuizWrong):'Mistakes: '+missingQuizWrong;
   show('missingDone');showOutcomeEffect(missingQuizWrong<=3,'game');
 }
@@ -1930,7 +1930,7 @@ function startDivisionMazeStage(){
   if(!$('#divisionMaze').classList.contains('active'))return;
   if(mazeStage>=5){finishDivisionMaze();return}
   mazeRoute=DIVISION_MAZE_ROUTES[mazeOrder[mazeStage]].slice();
-  mazeVisited=[mazeRoute[0]];mazeCurrent=mazeRoute[0];mazeCells=[];
+  mazeVisited=[mazeRoute[0]];mazeCurrent=mazeRoute[0];mazeLocked=false;mazeCells=[];
   const pathSet=new Set(mazeRoute);
   for(let i=0;i<16;i++){
     const divisor=1+Math.floor(Math.random()*10),quotient=1+Math.floor(Math.random()*10);
@@ -1957,7 +1957,7 @@ function renderDivisionMaze(){
   });
 }
 function chooseDivisionMazeCell(index,btn){
-  if(mazeVisited.includes(index))return;
+  if(mazeLocked||mazeVisited.includes(index))return;
   const adjacent=Math.abs(Math.floor(index/4)-Math.floor(mazeCurrent/4))+Math.abs((index%4)-(mazeCurrent%4))===1;
   if(!adjacent||!mazeCells[index].correct){
     mazeMistakes++;btn.classList.add('wrong');sayWrong();
@@ -1968,7 +1968,7 @@ function chooseDivisionMazeCell(index,btn){
   $('#mazeFeedback').textContent=lang==='fa'?'آفرین! مسیر را درست پیدا کردی.':'Correct! You found the path.';
   renderDivisionMaze();
   if(index===15){
-    mazeStage++;
+    mazeLocked=true;mazeStage++;
     later(()=>{if(mazeStage>=5)finishDivisionMaze();else startDivisionMazeStage()},700);
   }
 }
