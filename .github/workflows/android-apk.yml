@@ -49,7 +49,7 @@ jobs:
           cat > package.json <<'EOF'
           {
             "name": "taghsim-hooshmand-android",
-            "version": "1.0.1",
+            "version": "1.0.2",
             "private": true,
             "description": "تقسیم هوشمند Android app"
           }
@@ -89,8 +89,8 @@ jobs:
 
           gradle = Path("android/app/build.gradle")
           s = gradle.read_text()
-          s = re.sub(r'versionCode\s+\d+', 'versionCode 2', s, count=1)
-          s = re.sub(r"versionName\s+.*", 'versionName "1.0.1"', s, count=1)
+          s = re.sub(r'versionCode\s+\d+', 'versionCode 3', s, count=1)
+          s = re.sub(r"versionName\s+.*", 'versionName "1.0.2"', s, count=1)
           pattern = r'release\s*\{\s*minifyEnabled\s+false'
           replacement = 'release {\n            signingConfig signingConfigs.debug\n            minifyEnabled true\n            shrinkResources true'
           s, count = re.subn(pattern, replacement, s, count=1)
