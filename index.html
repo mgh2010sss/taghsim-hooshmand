@@ -2071,11 +2071,20 @@ function buildQuizList(level){
     const easy=buildDivisionPool('easy').filter(item=>item.a!==1);
     const medium=buildDivisionPool('medium');
     const hard=buildDivisionPool('hard');
-    return shuffleNoAdjacent([
-      ...selectDivisionQuestions(easy,8),
-      ...selectDivisionQuestions(medium,12),
-      ...selectDivisionQuestions(hard,12)
-    ]);
+    const used=new Set();
+    const key=item=>item.a+':'+item.b;
+    const easyQuestions=selectDivisionQuestions(easy,8);
+    easyQuestions.forEach(item=>used.add(key(item)));
+    const mediumQuestions=selectDivisionQuestions(medium.filter(item=>!used.has(key(item))),12);
+    mediumQuestions.forEach(item=>used.add(key(item)));
+    const hardQuestions=selectDivisionQuestions(hard.filter(item=>!used.has(key(item))),12);
+    hardQuestions.forEach(item=>used.add(key(item)));
+    const result=[...easyQuestions,...mediumQuestions,...hardQuestions];
+    if(result.length<32){
+      const remaining=[...easy,...medium,...hard].filter(item=>!used.has(key(item)));
+      result.push(...selectDivisionQuestions(remaining,32-result.length));
+    }
+    return shuffleNoAdjacent(result);
   }
   return[];
 }
