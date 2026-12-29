@@ -1310,9 +1310,16 @@ function questionHTML(divisor,quotient){
   return `<span class="qg">${countLabel(divisor*quotient)}</span> <span class="op">÷</span> <span class="qb">${countLabel(divisor)}</span> <span class="op">=</span> <span class="qm">${qm}</span>`;
 }
 function makeChoices(answer,spread){
-  const set=new Set([answer]);
-  const offsets=[-3,-2,-1,1,2,3];
-  shuffle(offsets);
+  const set=new Set([answer]);let guard=0;
+  while(set.size<4&&guard++<300){
+    const v=Math.max(1,answer+Math.floor(Math.random()*(spread*2+1))-spread);
+    if(v!==answer)set.add(v);
+  }
+  let x=1;while(set.size<4){set.add(answer+x);x++}
+  return[...set].sort(()=>Math.random()-.5);
+}
+function makeExamChoices(answer){
+  const set=new Set([answer]),offsets=shuffle([-3,-2,-1,1,2,3]);
   offsets.forEach(offset=>{const candidate=answer+offset;if(candidate>=1&&candidate<=10&&set.size<4)set.add(candidate);});
   for(let candidate=1;set.size<4&&candidate<=10;candidate++)set.add(candidate);
   return shuffle(Array.from(set));
@@ -2106,7 +2113,7 @@ function renderQuizQuestion(){
   if(quizMode==='choices'){
     const spread=quizLevel==='easy'?2:3;
     const root=$('#answers');root.innerHTML='';
-    makeChoices(answer,spread).forEach(v=>{
+    makeExamChoices(answer).forEach(v=>{
       const btn=document.createElement('button');
       btn.className='choice';btn.textContent=countLabel(v);
       btn.onclick=()=>answerQuiz(btn,v,answer);
