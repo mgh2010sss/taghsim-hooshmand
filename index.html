@@ -1885,24 +1885,37 @@ $('#matchBack').onclick=()=>show('gamesPick');
 
 /* ============ آزمون ۳۲ سؤالی پیدا کردن عدد گمشده ============ */
 function buildMissingQuizList(){
-  const candidates=[];
+  const unique=new Map();
   ['medium','hard'].forEach(level=>buildDivisionPool(level).forEach(item=>{
-    ['dividend','divisor','quotient'].forEach(missingPart=>candidates.push({
-      a:item.a,b:item.b,divisor:item.a,quotient:item.b,dividend:item.a*item.b,missingPart
-    }));
+    ['dividend','divisor','quotient'].forEach(missingPart=>{
+      const key=item.a+':'+item.b+':'+missingPart;
+      unique.set(key,{a:item.a,b:item.b,divisor:item.a,quotient:item.b,dividend:item.a*item.b,missingPart});
+    });
   }));
-  return selectDivisionQuestions(candidates,32);
+  return selectDivisionQuestions(Array.from(unique.values()),32);
 }
 function missingQuizChoices(item){
   const answer=item.missingPart==='dividend'?item.dividend:(item.missingPart==='divisor'?item.divisor:item.quotient);
+  const min=item.missingPart==='dividend'?21:2;
   const max=item.missingPart==='dividend'?100:10;
   const values=new Set([answer]);
-  const offsets=max===10?[-3,-2,-1,1,2,3]:[-12,-8,-5,-3,-2,-1,1,2,3,5,8,12];
-  shuffle(offsets).forEach(offset=>{
-    const candidate=answer+offset;
-    if(candidate>=1&&candidate<=max&&values.size<4)values.add(candidate);
-  });
-  for(let candidate=1;values.size<4&&candidate<=max;candidate++)values.add(candidate);
+  if(item.missingPart==='dividend'){
+    [-3,-2,-1,1,2,3].forEach(offset=>{
+      const candidate=item.divisor*(item.quotient+offset);
+      if(candidate>=min&&candidate<=max&&values.size<4)values.add(candidate);
+    });
+  }else if(item.missingPart==='divisor'){
+    const nearby=[item.divisor-2,item.divisor-1,item.divisor+1,item.divisor+2,item.divisor+3,item.divisor-3];
+    nearby.forEach(candidate=>{
+      if(candidate>=min&&candidate<=max&&item.dividend%candidate===0&&item.dividend/candidate>=2&&item.dividend/candidate<=10&&values.size<4)values.add(candidate);
+    });
+  }else{
+    [-3,-2,-1,1,2,3].forEach(offset=>{
+      const candidate=item.quotient+offset;
+      if(candidate>=min&&candidate<=max&&values.size<4)values.add(candidate);
+    });
+  }
+  for(let candidate=min;values.size<4&&candidate<=max;candidate++)values.add(candidate);
   return shuffle(Array.from(values));
 }
 function startMissingNumberQuiz(){
