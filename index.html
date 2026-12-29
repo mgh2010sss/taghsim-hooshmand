@@ -1191,7 +1191,7 @@ function handleSystemBack(){
 document.querySelectorAll('#exitStars button').forEach(b=>b.onclick=()=>{selectedExitRating=Number(b.dataset.rating)||0;document.querySelectorAll('#exitStars button').forEach(x=>x.classList.toggle('selected',Number(x.dataset.rating)<=selectedExitRating))});
 $('#exitRateCancel').onclick=closeExitDialog;
 $('#exitRateReturn').onclick=returnToApp;
-$('#exitRateSubmit').onclick=()=>{if(!selectedExitRating){$('#exitRateText').textContent=lang==='fa'?'لطفاً ابتدا تعداد ستاره‌ها را انتخاب کن.':'Please choose a star rating first.';return}exitRatingDoneThisSession=true;try{localStorage.setItem('smt_exit_rating_completed',String(selectedExitRating))}catch(e){}if(APP_LINKS.rate){$('#exitRateModal').hidden=true;exitDialogOpen=false;openMyketRating();return}returnToApp()};
+$('#exitRateSubmit').onclick=()=>{if(!selectedExitRating){$('#exitRateText').textContent=lang==='fa'?'لطفاً ابتدا تعداد ستاره‌ها را انتخاب کن.':'Please choose a star rating first.';return}exitRatingDoneThisSession=true;try{localStorage.setItem('smt_exit_rating_completed',String(selectedExitRating))}catch(e){}if(APP_LINKS.rate){$('#exitRateModal').hidden=true;exitDialogOpen=false;openStoreRating();return}returnToApp()};
 function installSystemBackHandlers(){
   try{history.pushState({smt:true},'','#app')}catch(e){}
   try{
