@@ -89,7 +89,7 @@ jobs:
 
           gradle = Path("android/app/build.gradle")
           s = gradle.read_text()
-          s = re.sub(r'versionCode\s+\d+', 'versionCode 4', s, count=1)
+          s = re.sub(r'versionCode\s+\d+', 'versionCode 5', s, count=1)
           s = re.sub(r"versionName\s+.*", 'versionName "1.1"', s, count=1)
           pattern = r'release\s*\{\s*minifyEnabled\s+false'
           replacement = 'release {\n            signingConfig signingConfigs.debug\n            minifyEnabled true\n            shrinkResources true'
@@ -108,6 +108,10 @@ jobs:
           import android.os.Bundle;
           import android.graphics.Color;
           import com.getcapacitor.BridgeActivity;
+          import android.content.Context;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import android.webkit.JavascriptInterface;
 
           public class MainActivity extends BridgeActivity {
               @Override
@@ -118,6 +122,27 @@ jobs:
                   getWindow().getDecorView().setSystemUiVisibility(
                       android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                   );
+                  getBridge().getWebView().addJavascriptInterface(
+                      new StoreSourceBridge(getApplicationContext()), "NativeStoreSource"
+                  );
+              }
+
+              public static class StoreSourceBridge {
+                  private final Context context;
+                  StoreSourceBridge(Context context) { this.context = context; }
+
+                  @JavascriptInterface
+                  public String getInstallerPackageName() {
+                      try {
+                          PackageManager pm = context.getPackageManager();
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                              return pm.getInstallSourceInfo(context.getPackageName()).getInstallingPackageName();
+                          }
+                          return pm.getInstallerPackageName(context.getPackageName());
+                      } catch (Exception e) {
+                          return "";
+                      }
+                  }
               }
           }
           """)

@@ -2444,16 +2444,33 @@ const APP_VERSION='1.1';
    contact: مثلاً 'mailto:you@example.com' یا 'https://t.me/your_id' */
 const APP_PACKAGE_ID='com.mgh2010sss.taghsimhooshmand';
 const MYKET_WEB_URL='https://myket.ir/app/'+APP_PACKAGE_ID;
+const BAZAAR_WEB_URL='https://cafebazaar.ir/app/'+APP_PACKAGE_ID;
 const APP_LINKS={rate:MYKET_WEB_URL,share:'',contact:'mailto:mgh2010sss@gmail.com'};
-function openMyketRating(){
-  const webUrl=MYKET_WEB_URL;
-  const ratingIntent='intent://comment?id='+APP_PACKAGE_ID+'#Intent;scheme=myket;package=ir.mservices.market;S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
-  if(/Android/i.test(navigator.userAgent)){
-    window.location.href=ratingIntent;
-    window.setTimeout(()=>{if(document.visibilityState==='visible')window.location.href=webUrl;},1300);
-  }else{
-    window.location.href=webUrl;
+function openStorePage(store){
+  const isAndroid=/Android/i.test(navigator.userAgent);
+  if(store==='myket'){
+    const intent='intent://comment?id='+APP_PACKAGE_ID+'#Intent;scheme=myket;package=ir.mservices.market;S.browser_fallback_url='+encodeURIComponent(MYKET_WEB_URL)+';end';
+    window.location.href=isAndroid?intent:MYKET_WEB_URL;
+    if(isAndroid)window.setTimeout(()=>{if(document.visibilityState==='visible')window.location.href=MYKET_WEB_URL;},1400);
+    return;
   }
+  const intent='intent://details?id='+APP_PACKAGE_ID+'#Intent;scheme=bazaar;package=com.farsitel.bazaar;S.browser_fallback_url='+encodeURIComponent(BAZAAR_WEB_URL)+';end';
+  window.location.href=isAndroid?intent:BAZAAR_WEB_URL;
+  if(isAndroid)window.setTimeout(()=>{if(document.visibilityState==='visible')window.location.href=BAZAAR_WEB_URL;},1400);
+}
+async function openStoreRating(){
+  let store='';
+  try{
+    if(window.NativeStoreSource&&typeof window.NativeStoreSource.getInstallerPackageName==='function'){
+      const installer=String(window.NativeStoreSource.getInstallerPackageName()||'').toLowerCase();
+      if(installer==='ir.mservices.market')store='myket';
+      else if(installer==='com.farsitel.bazaar')store='bazaar';
+    }
+  }catch(e){}
+  if(store){openStorePage(store);return;}
+  const choice=window.prompt(lang==='fa'?'فروشگاه نصب برنامه را انتخاب کنید:\n۱) مایکت\n۲) بازار':'Choose the store where the app was installed:\n1) Myket\n2) Cafe Bazaar','1');
+  if(choice==='1'||choice==='۱')openStorePage('myket');
+  else if(choice==='2'||choice==='۲')openStorePage('bazaar');
 }
 const SET_TXT={
  fa:{
@@ -2531,7 +2548,7 @@ function setSound(on){
 }
 $('#soundOnBtn').onclick=()=>setSound(true);
 $('#soundOffBtn').onclick=()=>setSound(false);
-$('#btnRate').onclick=()=>openMyketRating();
+$('#btnRate').onclick=()=>openStoreRating();
 $('#btnContact').onclick=()=>{
   if(APP_LINKS.contact)window.open(APP_LINKS.contact,'_blank');
   else toast(SET_TXT[lang].contactNo);
