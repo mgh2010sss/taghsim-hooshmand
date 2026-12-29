@@ -739,7 +739,7 @@ body{padding:0}
     <div class="menu" style="gap:12px">
       <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۴ سؤال</button>
       <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۲۲ سؤال</button>
-      <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۳۲ سؤال</button>
+      <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۳۰ سؤال</button>
       <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی</button>
       <button class="mainbtn" id="btnMissingQuiz" style="background:linear-gradient(145deg,#ffd0df,#ff91b3);color:#812d50;box-shadow:0 7px 0 #d96b91,0 12px 18px #9cbeb0;">🔎 پیدا کردن عدد گمشده</button>
     </div>
@@ -2068,23 +2068,23 @@ function selectDivisionQuestions(pool,count){
 function buildQuizList(level){
   if(level==='easy')return selectDivisionQuestions(buildDivisionPool(level),14);
   if(level==='medium')return selectDivisionQuestions(buildDivisionPool(level),22);
-  if(level==='hard')return selectDivisionQuestions(buildDivisionPool(level),32);
+  if(level==='hard')return selectDivisionQuestions(buildDivisionPool(level),30);
   if(level==='typing'){
     const easy=buildDivisionPool('easy').filter(item=>item.a!==1);
     const medium=buildDivisionPool('medium');
     const hard=buildDivisionPool('hard');
     const used=new Set();
     const key=item=>item.a+':'+item.b;
-    const easyQuestions=selectDivisionQuestions(easy,6);
+    const easyQuestions=selectDivisionQuestions(easy,5);
     easyQuestions.forEach(item=>used.add(key(item)));
-    const mediumQuestions=selectDivisionQuestions(medium.filter(item=>!used.has(key(item))),9);
+    const mediumQuestions=selectDivisionQuestions(medium.filter(item=>!used.has(key(item))),7);
     mediumQuestions.forEach(item=>used.add(key(item)));
-    const hardQuestions=selectDivisionQuestions(hard.filter(item=>!used.has(key(item))),9);
+    const hardQuestions=selectDivisionQuestions(hard.filter(item=>!used.has(key(item))),8);
     hardQuestions.forEach(item=>used.add(key(item)));
     const result=[...easyQuestions,...mediumQuestions,...hardQuestions];
-    if(result.length<24){
-      const remaining=[...easy,...medium,...hard].filter(item=>!used.has(key(item)));
-      result.push(...selectDivisionQuestions(remaining,24-result.length));
+    if(result.length<20){
+      const remaining=[...easy,...medium,...hard].filter(item=>item.a!==1&&!used.has(key(item)));
+      result.push(...selectDivisionQuestions(remaining,20-result.length));
     }
     return shuffleNoAdjacent(result);
   }
@@ -2366,7 +2366,7 @@ function setLang(v){
   $('#quizPickTitle').textContent=v==='fa'?'سطح و نوع آزمون را انتخاب کن':'Choose quiz level and type';
   $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۱۴ سؤال':'🌱 Easy — 14 questions';
   $('#lvMedium').textContent=v==='fa'?'🧠 متوسط — ۲۲ سؤال':'🧠 Medium — 22 questions';
-  $('#lvHard').textContent=v==='fa'?'🔥 سخت — ۳۲ سؤال':'🔥 Hard — 32 questions';
+  $('#lvHard').textContent=v==='fa'?'🔥 سخت — ۳۰ سؤال':'🔥 Hard — 30 questions';
   $('#lvTyping').textContent=v==='fa'?'⌨️ آزمون کتبی':'⌨️ Written Quiz';
   $('#lvDuel').textContent=v==='fa'?'⚔️ مسابقه دو نفره':'⚔️ Two-Player Duel';
   $('#quizDoneTitle').textContent=v==='fa'?'آزمون تمام شد':'Quiz finished';
