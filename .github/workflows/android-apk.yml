@@ -197,6 +197,10 @@ jobs:
           echo "Independent Smart Division signing configuration applied."
 
       - name: Build optimized Release APK
+        env:
+          DIVISION_KEYSTORE_PASSWORD: ${{ secrets.DIVISION_KEYSTORE_PASSWORD }}
+          DIVISION_KEY_ALIAS: ${{ secrets.DIVISION_KEY_ALIAS }}
+          DIVISION_KEY_PASSWORD: ${{ secrets.DIVISION_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
