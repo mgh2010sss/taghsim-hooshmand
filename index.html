@@ -492,23 +492,13 @@ body{padding:0}
   #settings .infobox[open] summary{height:42px;min-height:42px}
 }
 
-
-/* Scoped refinements: requested Smart Division changes only */
-/* اصلاحات محدود: خوانایی مبالغ حمایت و فعال‌بودن کنترل‌های تنظیمات */
-#support .support-option{min-height:58px}
-#support .support-fixed-amounts .support-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 3px}
-#support .amount-number{display:block;font-size:clamp(18px,5vw,22px);font-weight:1000;line-height:1.05}
-#support .amount-unit{display:block;font-size:clamp(11px,3.1vw,14px);font-weight:900;line-height:1.1}
-#support #supportCustom{min-height:62px!important}
-#settings .settingrow .seg button,#settings .setbtn,#settings .infobox summary{pointer-events:auto;cursor:pointer;position:relative;z-index:1}
-#settings .setlist,#settings .settingrow{pointer-events:auto}
-
+/* اصلاحات محدود حمایت و امتیازدهی */
 .support-fixed-amounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-#support .support-option{min-height:48px;padding:7px 3px;font-size:clamp(13px,3.7vw,17px);line-height:1.25;border-radius:13px;box-shadow:0 3px 0 #36a979,0 5px 9px #789d8a44}
-#support #support100{background:linear-gradient(145deg,#ffe39a,#ffb347);color:#704000;box-shadow:0 3px 0 #d58a27,0 5px 9px #789d8a44}
-#support #support200{background:linear-gradient(145deg,#b8e4ff,#63b7f2);color:#104b78;box-shadow:0 3px 0 #398cc9,0 5px 9px #789d8a44}
-#support #support300{background:linear-gradient(145deg,#e1d4ff,#ad91ec);color:#493078;box-shadow:0 3px 0 #8062c0,0 5px 9px #789d8a44}
-#support .support-option:active{transform:translateY(2px)}
+#support .support-option{min-height:58px;padding:7px 3px;font-size:clamp(13px,3.7vw,17px);line-height:1.15;border-radius:13px}
+#support .support-fixed-amounts .support-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#support .amount-number{display:block;font-size:clamp(19px,5vw,23px);font-weight:1000;line-height:1.05}
+#support .amount-unit{display:block;font-size:clamp(11px,3vw,14px);font-weight:900;line-height:1.1}
+#support #supportCustom{min-height:62px!important}
 #supportCardBox{padding:9px 10px!important;margin:8px 0 6px!important}
 #supportCardLabel{font-size:15px!important;margin:2px 0!important}
 #supportCardNumber{font-size:clamp(17px,4.4vw,21px)!important;margin:5px 0!important;letter-spacing:.6px!important}
@@ -522,7 +512,6 @@ body{padding:0}
 .store-choice-buttons .bazaar{background:linear-gradient(#bceaff,#65c8f2);color:#075275}
 .store-choice-buttons .myket{background:linear-gradient(#ffd0df,#ff91b3);color:#812d50}
 .store-choice-cancel{margin-top:14px;background:#edf3ef;color:#35584a;padding:10px 20px;border-radius:12px;font-weight:800}
-
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -571,8 +560,8 @@ body{padding:0}
     <div class="section-title" id="gamesPickTitle">یک بازی انتخاب کن</div>
     <div class="menu" style="gap:14px;margin-top:20px">
       <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
-      <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
       <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
+      <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
       <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
       <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
 <button class="mainbtn" id="btnDivisionMaze" style="background:linear-gradient(145deg,#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 #8062c0,0 12px 18px #9cbeb0;">🧭 مسیر‌یابی تقسیم</button>
@@ -2501,7 +2490,6 @@ function showStoreChoice(){
   const cancel=document.createElement('button');cancel.className='store-choice-cancel';cancel.textContent=lang==='fa'?'انصراف':'Cancel';cancel.onclick=()=>overlay.remove();
   buttons.append(bazaar,myket);card.append(title,buttons,cancel);overlay.append(card);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
 }
-
 async function openStoreRating(){
   let store='';
   try{
@@ -2677,32 +2665,6 @@ function showOutcomeEffect(success,kind){
   if(soundOn)playFeedbackEffect(!!success);
   window.setTimeout(()=>el.remove(),2750);
 }
-
-/* کنترل مطمئن دکمه‌های تنظیمات در WebView */
-document.addEventListener('click',function(e){
-  const control=e.target&&e.target.closest?e.target.closest('#faBtn,#enBtn,#girlBtn,#boyBtn,#soundOnBtn,#soundOffBtn,#btnRate,#btnShare,#btnContact,#btnSettingsSupport'):null;
-  if(!control)return;
-  e.preventDefault();e.stopImmediatePropagation();
-  switch(control.id){
-    case 'faBtn':setLang('fa');saveSettings();break;
-    case 'enBtn':setLang('en');saveSettings();break;
-    case 'girlBtn':teacher='girl';applyTeacherUI();saveSettings();break;
-    case 'boyBtn':teacher='boy';applyTeacherUI();saveSettings();break;
-    case 'soundOnBtn':setSound(true);break;
-    case 'soundOffBtn':setSound(false);break;
-    case 'btnRate':openStoreRating();break;
-    case 'btnShare':{
-      const t=SET_TXT[lang],data={title:document.title,text:t.shareText};
-      if(APP_LINKS.share)data.url=APP_LINKS.share;
-      if(navigator.share)navigator.share(data).catch(err=>{if(err&&err.name!=='AbortError')toast(t.shareFail)});
-      else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.shareText+(APP_LINKS.share?' '+APP_LINKS.share:'')).then(()=>toast(t.shareCopied)).catch(()=>toast(t.shareFail));
-      else toast(t.shareFail);
-      break;
-    }
-    case 'btnContact':if(APP_LINKS.contact)window.open(APP_LINKS.contact,'_blank');else toast(SET_TXT[lang].contactNo);break;
-    case 'btnSettingsSupport':{const active=document.querySelector('.screen.active');backMap.support=active?active.id:'home';show('support');break;}
-  }
-},true);
 
 /* ============ راه‌اندازی اولیه ============ */
 document.querySelectorAll('.keypad .key').forEach(k=>{const t=k.textContent.trim();if(/^\d$/.test(t))k.dataset.d=t;});
