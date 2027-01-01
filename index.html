@@ -492,6 +492,28 @@ body{padding:0}
   #settings .infobox[open] summary{height:42px;min-height:42px}
 }
 
+
+/* Scoped refinements: requested Smart Division changes only */
+.support-fixed-amounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#support .support-option{min-height:48px;padding:7px 3px;font-size:clamp(13px,3.7vw,17px);line-height:1.25;border-radius:13px;box-shadow:0 3px 0 #36a979,0 5px 9px #789d8a44}
+#support #support100{background:linear-gradient(145deg,#ffe39a,#ffb347);color:#704000;box-shadow:0 3px 0 #d58a27,0 5px 9px #789d8a44}
+#support #support200{background:linear-gradient(145deg,#b8e4ff,#63b7f2);color:#104b78;box-shadow:0 3px 0 #398cc9,0 5px 9px #789d8a44}
+#support #support300{background:linear-gradient(145deg,#e1d4ff,#ad91ec);color:#493078;box-shadow:0 3px 0 #8062c0,0 5px 9px #789d8a44}
+#support .support-option:active{transform:translateY(2px)}
+#supportCardBox{padding:9px 10px!important;margin:8px 0 6px!important}
+#supportCardLabel{font-size:15px!important;margin:2px 0!important}
+#supportCardNumber{font-size:clamp(17px,4.4vw,21px)!important;margin:5px 0!important;letter-spacing:.6px!important}
+#supportCardOwner{font-size:14px!important;margin:4px 0 7px!important}
+#copySupportCard{width:86%!important;min-height:48px!important;font-size:17px!important;border-radius:11px!important;box-shadow:0 3px 0 #a90052,0 5px 10px rgba(230,0,115,.2)!important}
+.store-choice-overlay{position:fixed;inset:0;z-index:10000;background:rgba(12,35,29,.62);display:flex;align-items:center;justify-content:center;padding:20px}
+.store-choice-card{width:min(100%,390px);background:#fff;border:3px solid #fff;border-radius:22px;padding:20px;box-shadow:0 12px 35px #001b1470;text-align:center}
+.store-choice-title{font-size:20px;font-weight:900;margin:0 0 16px}
+.store-choice-buttons{display:grid;gap:12px}
+.store-choice-buttons button{min-height:62px;border:2px solid #fff;border-radius:15px;font-weight:900;font-size:19px;box-shadow:0 5px 0 #8ba99b}
+.store-choice-buttons .bazaar{background:linear-gradient(#bceaff,#65c8f2);color:#075275}
+.store-choice-buttons .myket{background:linear-gradient(#ffd0df,#ff91b3);color:#812d50}
+.store-choice-cancel{margin-top:14px;background:#edf3ef;color:#35584a;padding:10px 20px;border-radius:12px;font-weight:800}
+
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -520,12 +542,12 @@ body{padding:0}
   <div class="panel center" style="padding:24px">
     <div class="section-title" id="supportTitle">❤️ حمایت از ما</div>
     <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;text-justify:inter-word;margin:8px 0 18px">تقسیم هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و دوست دارید در ادامهٔ توسعهٔ آن سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.</p>
-    <div style="display:grid;grid-template-columns:1fr;gap:13px">
+    <div id="supportFixedAmounts" class="support-fixed-amounts">
+      <button class="support-option" id="support100">۱۰۰ هزار تومان</button>
       <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
       <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
-      <button class="support-option" id="support500">۵۰۰ هزار تومان</button>
-      <button class="support-option" id="supportCustom">مبلغ دلخواه</button>
     </div>
+    <button class="support-option" id="supportCustom" style="margin-top:10px">مبلغ دلخواه</button>
     <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
       <div id="supportCardLabel" style="font-size:18px;font-weight:800;margin:4px 0">شماره کارت</div>
       <div id="supportCardNumber" dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:center;font-size:clamp(20px,5vw,25px);font-weight:900;letter-spacing:1px;margin:10px 0;white-space:normal">6037 9973 7947 0066</div>
@@ -540,8 +562,8 @@ body{padding:0}
     <div class="section-title" id="gamesPickTitle">یک بازی انتخاب کن</div>
     <div class="menu" style="gap:14px;margin-top:20px">
       <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
-      <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
       <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
+      <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
       <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
       <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
 <button class="mainbtn" id="btnDivisionMaze" style="background:linear-gradient(145deg,#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 #8062c0,0 12px 18px #9cbeb0;">🧭 مسیر‌یابی تقسیم</button>
@@ -1215,17 +1237,18 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   if(id==='learn')renderTables();
   if(id==='practice')renderPracticeTables();
 });
-function resetSupportDetails(){const box=$('#supportCardBox');if(box)box.style.display='none';document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'))}
+function resetSupportDetails(){const box=$('#supportCardBox');if(box)box.style.display='none';document.querySelectorAll('#support .support-option').forEach(o=>o.classList.remove('selected'))}
 function showSupportCard(button){
   const box=$('#supportCardBox');
-  document.querySelectorAll('.support-option').forEach(option=>option.classList.remove('selected'));
+  document.querySelectorAll('#support .support-option').forEach(option=>option.classList.remove('selected'));
   button.classList.add('selected');
-  button.insertAdjacentElement('afterend',box);
+  if(button.id==='support100'||button.id==='support200'||button.id==='support300')$('#supportFixedAmounts').insertAdjacentElement('afterend',box);
+  else button.insertAdjacentElement('afterend',box);
   box.style.display='block';
 }
+$('#support100').onclick=()=>showSupportCard($('#support100'));
 $('#support200').onclick=()=>showSupportCard($('#support200'));
 $('#support300').onclick=()=>showSupportCard($('#support300'));
-$('#support500').onclick=()=>showSupportCard($('#support500'));
 $('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
 
 $('#copySupportCard').onclick=async()=>{
@@ -2458,6 +2481,18 @@ function openStorePage(store){
   window.location.href=isAndroid?intent:BAZAAR_WEB_URL;
   if(isAndroid)window.setTimeout(()=>{if(document.visibilityState==='visible')window.location.href=BAZAAR_WEB_URL;},1400);
 }
+function showStoreChoice(){
+  const old=document.querySelector('.store-choice-overlay');if(old)old.remove();
+  const overlay=document.createElement('div');overlay.className='store-choice-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+  const card=document.createElement('div');card.className='store-choice-card';
+  const title=document.createElement('div');title.className='store-choice-title';title.textContent=lang==='fa'?'فروشگاه موردنظر را انتخاب کنید':'Choose your app store';
+  const buttons=document.createElement('div');buttons.className='store-choice-buttons';
+  const bazaar=document.createElement('button');bazaar.className='bazaar';bazaar.textContent=lang==='fa'?'کافه‌بازار':'Cafe Bazaar';bazaar.onclick=()=>{overlay.remove();openStorePage('bazaar')};
+  const myket=document.createElement('button');myket.className='myket';myket.textContent='مایکت';myket.onclick=()=>{overlay.remove();openStorePage('myket')};
+  const cancel=document.createElement('button');cancel.className='store-choice-cancel';cancel.textContent=lang==='fa'?'انصراف':'Cancel';cancel.onclick=()=>overlay.remove();
+  buttons.append(bazaar,myket);card.append(title,buttons,cancel);overlay.append(card);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
+}
+
 async function openStoreRating(){
   let store='';
   try{
@@ -2468,9 +2503,7 @@ async function openStoreRating(){
     }
   }catch(e){}
   if(store){openStorePage(store);return;}
-  const choice=window.prompt(lang==='fa'?'فروشگاه نصب برنامه را انتخاب کنید:\n۱) مایکت\n۲) بازار':'Choose the store where the app was installed:\n1) Myket\n2) Cafe Bazaar','1');
-  if(choice==='1'||choice==='۱')openStorePage('myket');
-  else if(choice==='2'||choice==='۲')openStorePage('bazaar');
+  showStoreChoice();
 }
 const SET_TXT={
  fa:{
