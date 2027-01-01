@@ -558,10 +558,10 @@ body{padding:0}
 <section id="gamesPick" class="screen">
   <div class="panel">
     <div class="section-title" id="gamesPickTitle">یک بازی انتخاب کن</div>
-    <div class="menu" style="gap:14px;margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="menu" style="gap:14px;margin-top:20px">
       <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
-      <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
       <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
+      <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
       <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
       <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
 <button class="mainbtn" id="btnDivisionMaze" style="background:linear-gradient(145deg,#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 #8062c0,0 12px 18px #9cbeb0;">🧭 مسیر‌یابی تقسیم</button>
@@ -2357,9 +2357,10 @@ function setLang(v){
   $('#btnSupport').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportTitle').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportIntro').textContent=v==='fa'?'تقسیم هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و دوست دارید در ادامهٔ توسعهٔ آن سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Division is free and ad-free. If you find it useful, you may optionally support its continued development. The app will always remain free to use.';
-  $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
-  $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
-  $('#support500').textContent=v==='fa'?'۵۰۰ هزار تومان':'500,000 toman';
+  $('#support100 .amount-number').textContent=v==='fa'?'۱۰۰':'100';
+  $('#support200 .amount-number').textContent=v==='fa'?'۲۰۰':'200';
+  $('#support300 .amount-number').textContent=v==='fa'?'۳۰۰':'300';
+  $('#supportFixedAmounts .amount-unit').forEach(el=>{el.textContent=v==='fa'?'هزار تومان':'thousand toman';});
   $('#supportCustom').textContent=v==='fa'?'مبلغ دلخواه':'Other Amount';
   $('#supportCardLabel').textContent=v==='fa'?'شماره کارت':'Card Number';
   $('#supportCardNumber').textContent='6037 9973 7947 0066';
