@@ -494,6 +494,15 @@ body{padding:0}
 
 
 /* Scoped refinements: requested Smart Division changes only */
+/* اصلاحات محدود: خوانایی مبالغ حمایت و فعال‌بودن کنترل‌های تنظیمات */
+#support .support-option{min-height:58px}
+#support .support-fixed-amounts .support-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 3px}
+#support .amount-number{display:block;font-size:clamp(18px,5vw,22px);font-weight:1000;line-height:1.05}
+#support .amount-unit{display:block;font-size:clamp(11px,3.1vw,14px);font-weight:900;line-height:1.1}
+#support #supportCustom{min-height:62px!important}
+#settings .settingrow .seg button,#settings .setbtn,#settings .infobox summary{pointer-events:auto;cursor:pointer;position:relative;z-index:1}
+#settings .setlist,#settings .settingrow{pointer-events:auto}
+
 .support-fixed-amounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #support .support-option{min-height:48px;padding:7px 3px;font-size:clamp(13px,3.7vw,17px);line-height:1.25;border-radius:13px;box-shadow:0 3px 0 #36a979,0 5px 9px #789d8a44}
 #support #support100{background:linear-gradient(145deg,#ffe39a,#ffb347);color:#704000;box-shadow:0 3px 0 #d58a27,0 5px 9px #789d8a44}
@@ -543,11 +552,11 @@ body{padding:0}
     <div class="section-title" id="supportTitle">❤️ حمایت از ما</div>
     <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;text-justify:inter-word;margin:8px 0 18px">تقسیم هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و دوست دارید در ادامهٔ توسعهٔ آن سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.</p>
     <div id="supportFixedAmounts" class="support-fixed-amounts">
-      <button class="support-option" id="support100">۱۰۰ هزار تومان</button>
-      <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
-      <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
+      <button class="support-option" id="support100"><span class="amount-number">۱۰۰</span><span class="amount-unit">هزار تومان</span></button>
+      <button class="support-option" id="support200"><span class="amount-number">۲۰۰</span><span class="amount-unit">هزار تومان</span></button>
+      <button class="support-option" id="support300"><span class="amount-number">۳۰۰</span><span class="amount-unit">هزار تومان</span></button>
     </div>
-    <button class="support-option" id="supportCustom" style="margin-top:10px">مبلغ دلخواه</button>
+    <button class="support-option" id="supportCustom" style="margin-top:10px;min-height:62px">مبلغ دلخواه</button>
     <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
       <div id="supportCardLabel" style="font-size:18px;font-weight:800;margin:4px 0">شماره کارت</div>
       <div id="supportCardNumber" dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:center;font-size:clamp(20px,5vw,25px);font-weight:900;letter-spacing:1px;margin:10px 0;white-space:normal">6037 9973 7947 0066</div>
@@ -2668,6 +2677,32 @@ function showOutcomeEffect(success,kind){
   if(soundOn)playFeedbackEffect(!!success);
   window.setTimeout(()=>el.remove(),2750);
 }
+
+/* کنترل مطمئن دکمه‌های تنظیمات در WebView */
+document.addEventListener('click',function(e){
+  const control=e.target&&e.target.closest?e.target.closest('#faBtn,#enBtn,#girlBtn,#boyBtn,#soundOnBtn,#soundOffBtn,#btnRate,#btnShare,#btnContact,#btnSettingsSupport'):null;
+  if(!control)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  switch(control.id){
+    case 'faBtn':setLang('fa');saveSettings();break;
+    case 'enBtn':setLang('en');saveSettings();break;
+    case 'girlBtn':teacher='girl';applyTeacherUI();saveSettings();break;
+    case 'boyBtn':teacher='boy';applyTeacherUI();saveSettings();break;
+    case 'soundOnBtn':setSound(true);break;
+    case 'soundOffBtn':setSound(false);break;
+    case 'btnRate':openStoreRating();break;
+    case 'btnShare':{
+      const t=SET_TXT[lang],data={title:document.title,text:t.shareText};
+      if(APP_LINKS.share)data.url=APP_LINKS.share;
+      if(navigator.share)navigator.share(data).catch(err=>{if(err&&err.name!=='AbortError')toast(t.shareFail)});
+      else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.shareText+(APP_LINKS.share?' '+APP_LINKS.share:'')).then(()=>toast(t.shareCopied)).catch(()=>toast(t.shareFail));
+      else toast(t.shareFail);
+      break;
+    }
+    case 'btnContact':if(APP_LINKS.contact)window.open(APP_LINKS.contact,'_blank');else toast(SET_TXT[lang].contactNo);break;
+    case 'btnSettingsSupport':{const active=document.querySelector('.screen.active');backMap.support=active?active.id:'home';show('support');break;}
+  }
+},true);
 
 /* ============ راه‌اندازی اولیه ============ */
 document.querySelectorAll('.keypad .key').forEach(k=>{const t=k.textContent.trim();if(/^\d$/.test(t))k.dataset.d=t;});
